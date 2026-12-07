@@ -86,11 +86,37 @@ function matchups(games) {
   render();
 }
 
+const divisions = {
+  Atlantic: "BOS BUF DET FLA MTL OTT TBL TOR",
+  Metropolitan: "CAR CBJ NJD NYI NYR PHI PIT WSH",
+  Central: "CHI COL DAL MIN NSH STL UTA WPG",
+  Pacific: "ANA CGY EDM LAK SEA SJS VAN VGK"
+};
+const conferences = {
+  "Eastern Conference": ["Atlantic", "Metropolitan"],
+  "Western Conference": ["Central", "Pacific"]
+};
+const columnHelp = {
+  team: "The NHL team. For goalies, this is the club the rating row refers to.",
+  name: "The goalie’s name.",
+  games_played: "Regular-season games completed.",
+  points: "Standings points earned so far. A win earns two points and an overtime or shootout loss earns one.",
+  projected_points: "Average final points across all our season simulations.",
+  p10: "About one in ten simulations finish at or below this number.",
+  p90: "About one in ten simulations finish at or above this number.",
+  xgf: "Expected goals the team creates per game at five-on-five. Expected goals estimate chance quality.",
+  xga: "Expected goals the team gives up per game at five-on-five. Lower is better.",
+  differential: "Expected goals for minus expected goals allowed per game.",
+  start_share: "The estimated share of the club’s starts for this goalie, based on recent usage.",
+  gsax_per_100: "Goals saved above expected per 100 unblocked attempts. Positive means fewer goals allowed than the chances would suggest."
+};
+
 function table(id, rows, columns, initial) {
   const container = byId(id+"-table");
   const grid = el("table"), head = grid.createTHead().insertRow(), body = grid.createTBody();
   grid.setAttribute("aria-label",byId(id).querySelector("h2").textContent);
   grid.id = id+"-rows";
+  const scope = id === "standings" ? byId("standings-scope") : null;
   const more = el("button",undefined,"more");
   more.setAttribute("aria-controls",grid.id);
   let key = initial, asc = false, expanded = false;
@@ -103,7 +129,10 @@ function table(id, rows, columns, initial) {
       key = field;
       render();
     });
-    th.append(btn);
+    const help = el("span",columnHelp[field],"column-help");
+    help.id = id + "-help-" + field;
+    btn.setAttribute("aria-describedby",help.id);
+    th.append(btn,help);
     head.append(th);
   }
   function render() {
@@ -112,7 +141,10 @@ function table(id, rows, columns, initial) {
       if (field === key) th.setAttribute("aria-sort",asc ? "ascending" : "descending");
       else th.removeAttribute("aria-sort");
     });
-    const sorted = [...rows].sort((a,b) => {
+    const selection = scope?.value;
+    const allowed = selection ? (conferences[selection] || [selection])
+      .flatMap(division => divisions[division].split(" ")) : null;
+    const sorted = rows.filter(row => !allowed || allowed.includes(row.team)).sort((a,b) => {
       const left = key === "team" ? teamName(a.team) : a[key];
       const right = key === "team" ? teamName(b.team) : b[key];
       const diff = typeof left === "string" ? left.localeCompare(right) : left-right;
@@ -123,10 +155,12 @@ function table(id, rows, columns, initial) {
       const tr = body.insertRow();
       for (const [field,,format] of columns) tr.insertCell().textContent = format ? format(r[field]) : r[field];
     }
-    more.textContent = expanded ? "Show fewer rows" : "Show all " + rows.length + (id === "goalies" ? " goalie entries" : " teams");
+    more.hidden = sorted.length <= 8;
+    more.textContent = expanded ? "Show fewer rows" : "Show all " + sorted.length + (id === "goalies" ? " goalie entries" : " teams");
     more.setAttribute("aria-expanded",String(expanded));
   }
   more.addEventListener("click",()=>{expanded = !expanded; render();});
+  scope?.addEventListener("change",()=>{expanded = false; render();});
   container.append(grid);
   container.after(more);
   render();
@@ -148,7 +182,7 @@ async function start() {
   const stamp = byId("updated");
   stamp.dateTime = s.updated_at;
   stamp.textContent = eastern(s.updated_at,{month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"});
-  byId("method").textContent = "The model learns home advantage and the effects of team strength, goaltending, rest, travel and recent scoring from earlier seasons. Each simulation starts with earned points and plays out the remaining schedule with each team following a possible stretch of stronger or weaker five-on-five play sampled from earlier NHL seasons." +
+  byId("method").textContent = "We look at how teams and goalies have played recently, then play out the rest of the season thousands of times. Each run starts with the points teams have already earned and allows for hot and cold stretches." +
     (s.latest_result ? " This run includes results through " + day(s.latest_result) + "." : "");
   race(s.standings);
   matchups(s.games);

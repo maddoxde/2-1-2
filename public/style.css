@@ -12,3 +12,25 @@ radial-gradient(circle at 77% 72%,#96e0c4 2px,transparent 2.5px)}nav{display:fle
 @media(max-width:800px){.wrap{width:calc(100% - 40px)}.lead{gap:4%}.feature{padding:18px}.matchups{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.wrap{width:calc(100% - 32px)}.mast{flex-wrap:wrap;gap:12px;padding:14px 0}nav{gap:16px;flex-wrap:wrap}nav a{font-size:.82rem}.lead{grid-template-columns:1fr;gap:22px;padding:30px 0}.intro h1 br{display:none}.intro h1 br:after{content:" "}.intro h1{font-size:3.8rem}.dek{font-size:1.1rem}.block h2{font-size:2.1rem}.section-head{align-items:start;flex-wrap:wrap;gap:12px}.matchups{grid-template-columns:1fr}.block{padding:20px 0 32px}th,td{padding:9px 7px}.table-box{font-size:.9rem}}
 .venue{display:inline-block;margin-left:6px;color:var(--muted);font-size:.72rem;font-weight:400}.more{display:block;border:1px solid var(--rule);background:transparent;color:var(--green);font:600 .85rem/1.4 inherit;font-family:inherit;font-weight:600;padding:8px 14px;margin:14px auto 0;cursor:pointer}.more:hover{background:var(--ice)}
+
+/* Column definitions are also available when a sort button receives focus. */
+.table-box thead th { position: relative; }
+.column-help {
+  position: absolute;
+  z-index: 2;
+  top: 100%;
+  right: 0;
+  width: min(15rem, 65vw);
+  padding: .55rem .7rem;
+  background: var(--ink);
+  color: white;
+  text-align: left;
+  font-weight: 400;
+  line-height: 1.4;
+  white-space: normal;
+  opacity: 0;
+  pointer-events: none;
+}
+th:first-child .column-help { left: 0; right: auto; }
+th:hover .column-help, th:focus-within .column-help { opacity: 1; }
+.more[hidden] { display: none; }
