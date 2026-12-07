@@ -148,7 +148,7 @@ async function start() {
   const stamp = byId("updated");
   stamp.dateTime = s.updated_at;
   stamp.textContent = eastern(s.updated_at,{month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"});
-  byId("method").textContent = "The model learns home advantage and the effects of team strength, goaltending, rest, travel and recent scoring from earlier seasons. Each simulation starts with earned points and plays out the remaining schedule with ratings fixed at the forecast date." +
+  byId("method").textContent = "The model learns home advantage and the effects of team strength, goaltending, rest, travel and recent scoring from earlier seasons. Each simulation starts with earned points and plays out the remaining schedule with each team following a possible stretch of stronger or weaker five-on-five play sampled from earlier NHL seasons." +
     (s.latest_result ? " This run includes results through " + day(s.latest_result) + "." : "");
   race(s.standings);
   matchups(s.games);
