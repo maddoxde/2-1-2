@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102d35">
+  <meta name="description" content="Daily NHL game forecasts, projected standings, team strength and goalie ratings.">
+  <title>2-1-2 · NHL forecasts</title>
+  <link rel="stylesheet" href="./style.css"><script type="module" src="./app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to forecasts</a>
+<header><div class="wrap mast"><a class="brand" href="./"><span class="rink" aria-hidden="true"></span>2-1-2</a>
+<nav aria-label="Sections"><a href="#games">Games</a><a href="#standings">Standings</a><a href="#teams">Teams</a><a href="#goalies">Goalies</a></nav></div></header>
+<main id="main" class="wrap">
+  <p id="status" role="status">Loading the latest forecast…</p><noscript>Enable JavaScript to view the forecasts.</noscript>
+  <div id="report" hidden>
+    <section class="lead" aria-labelledby="headline">
+      <div class="intro"><p class="kicker" id="season"></p><h1 id="headline">The NHL <br>forecast<span>.</span></h1>
+      <p class="dek" id="lead-summary"></p><div class="dateline"><strong>Last model update</strong> <time id="updated"></time></div></div>
+      <figure class="feature"><figcaption><span class="kicker">Projected standings</span><h2>The points race</h2><p>The five highest projected finishes</p></figcaption>
+        <div class="legend"><i></i> Mean points <span></span> Middle 80% of simulations</div>
+        <div id="race"></div><a href="#standings">See all 32 teams</a>
+      </figure>
+    </section>
+    <section class="block" id="games"><div class="section-head"><div><h2>Upcoming games</h2><p>Win probabilities include overtime and shootouts. All times Eastern.</p></div><label id="day-label">Game date <select id="game-day"></select></label></div>
+      <div id="matchups" class="matchups"></div>
+    </section>
+    <section class="block" id="standings"><div class="section-head"><div><h2>Projected standings</h2><p>Earned points plus the simulated rest of the regular season. The range spans the 10th to 90th percentile.</p></div></div><div class="table-box" id="standings-table"></div></section>
+    <section class="block" id="teams"><div class="section-head"><div><h2>Team ratings</h2><p>Regulation five-on-five expected goals per game, weighted toward recent results. Lower xG allowed is better.</p></div></div><div class="table-box" id="teams-table"></div></section>
+    <section class="block" id="goalies"><div class="section-head"><div><h2>Goalie ratings</h2><p>Goals saved above expected per 100 unblocked attempts. Estimated start share reflects the team’s recent rotation.</p></div></div><div class="table-box" id="goalies-table"></div></section>
+    <section class="notes" id="methodology"><h2>How the forecast works</h2><p>2-1-2 takes its name from the hockey formation.</p><p id="method"></p><p>Team ratings use up to 40 recent games. Goalie ratings shrink small samples toward league average. Start shares use each team’s last 12 observed starts and can change with injuries or trades.</p>
+    <p>Shot data from <a href="https://moneypuck.com/data.htm">MoneyPuck.com</a>. Schedule and scores from the <a href="https://www.nhl.com/schedule">NHL</a>.</p></section>
+  </div>
+</main><footer><div class="wrap"><b>2-1-2</b><a href="#methodology">Forecast methodology</a></div></footer>
+</body></html>
