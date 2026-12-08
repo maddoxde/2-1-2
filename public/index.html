@@ -33,8 +33,18 @@
     <section class="block" id="standings"><div class="section-head"><div><h2>Projected standings</h2><p>Points teams have earned, plus what we expect them to earn the rest of the season.</p></div><label>Show teams
       <select id="standings-scope">
         <option value="">Entire NHL</option>
-        <optgroup label="Eastern Conference"><option>Eastern Conference</option><option>Atlantic</option><option>Metropolitan</option></optgroup>
-        <optgroup label="Western Conference"><option>Western Conference</option><option>Central</option><option>Pacific</option></optgroup>
+        <optgroup label="Conferences">
+          <option value="Eastern Conference">Eastern Conference · All teams</option>
+          <option value="Western Conference">Western Conference · All teams</option>
+        </optgroup>
+        <optgroup label="Eastern divisions">
+          <option value="Atlantic">Atlantic Division</option>
+          <option value="Metropolitan">Metropolitan Division</option>
+        </optgroup>
+        <optgroup label="Western divisions">
+          <option value="Central">Central Division</option>
+          <option value="Pacific">Pacific Division</option>
+        </optgroup>
       </select></label></div><div class="table-box" id="standings-table"></div></section>
     <section class="block" id="teams"><div class="section-head"><div><h2>Team ratings</h2><p>Regulation five-on-five expected goals per game, weighted toward recent results. Lower xG allowed is better.</p></div></div><div class="table-box" id="teams-table"></div></section>
     <section class="block" id="goalies"><div class="section-head"><div><h2>Goalie ratings</h2><p>Goals saved above expected per 100 unblocked attempts. Estimated start share reflects the team’s recent rotation.</p></div></div><div class="table-box" id="goalies-table"></div></section>
