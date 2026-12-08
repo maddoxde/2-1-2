@@ -74,7 +74,7 @@ body > header :is(nav a, .back):hover { color: #b1d5ff; }
   font-weight: 700;
   letter-spacing: 0;
 }
-.dateline, .track, .prob, .game-values strong, .race-row > strong, .probabilities .probability {
+.dateline, .prob, .game-values strong, .trend-value strong, .probabilities .probability {
   font-family: var(--arcade-numbers);
 }
 .probabilities .probability { letter-spacing: -.065em; }
@@ -94,9 +94,6 @@ body > header :is(nav a, .back):hover { color: #b1d5ff; }
 .forecast-page thead { background: var(--arcade-ice); }
 .forecast-page th[aria-sort] button { color: var(--arcade-blue); }
 .forecast-page tbody tr:hover { background: #eaf2fc; }
-.forecast-page .band { background: #82b5f4; }
-.forecast-page .legend span { background: #82b5f4; }
-.forecast-page .track { background-image: linear-gradient(90deg, #a5c2e6 1px, transparent 1px); }
 .ice-panel, .estimate, .controls, .attempt-details {
   border-radius: 2px;
   box-shadow: 3px 3px 0 var(--arcade-shadow);

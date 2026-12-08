@@ -18,6 +18,15 @@ const shortNames = {
   SJS:"San Jose", STL:"St. Louis", TBL:"Tampa Bay", TOR:"Toronto", UTA:"Utah", VAN:"Vancouver",
   VGK:"Vegas", WPG:"Winnipeg", WSH:"Washington"
 };
+const teamColors = {
+  ANA:"#ad400c", BOS:"#795100", BUF:"#133f8a", CAR:"#a5162b", CBJ:"#213d68", CGY:"#a82924",
+  CHI:"#a31331", COL:"#7d294d", DAL:"#08735c", DET:"#a8152d", EDM:"#aa4709", FLA:"#9a243c",
+  LAK:"#404855", MIN:"#226044", MTL:"#9b203c", NJD:"#aa2230", NSH:"#805600", NYI:"#15478d",
+  NYR:"#1853a3", OTT:"#a22a37", PHI:"#ad3c1c", PIT:"#795600", SEA:"#1b606b", SJS:"#087383",
+  STL:"#235293", TBL:"#164294", TOR:"#143b7e", UTA:"#286b83", VAN:"#136454", VGK:"#796027",
+  WPG:"#304a75", WSH:"#a12c43",
+};
+const teamColor = code => teamColors[code] || "#324b62";
 const fixed = digits => number => number.toFixed(digits);
 const percent = number => Math.round(number * 100) + "%";
 const starterPercent = new Intl.NumberFormat("en", {style:"percent", maximumFractionDigits:1});
@@ -36,6 +45,7 @@ let openMatch;
 
 function teamLabel(code, abbreviation = false) {
   const label = el("span", undefined, "team-label");
+  label.style.setProperty("--team-color", teamColor(code));
   if (logos[code]) {
     const logo = el("img", undefined, "team-logo");
     logo.src = logos[code];
@@ -45,7 +55,7 @@ function teamLabel(code, abbreviation = false) {
     logo.decoding = "async";
     label.append(logo);
   }
-  label.append(el("span", abbreviation ? code : teamName(code)));
+  label.append(el("span", abbreviation ? code : teamName(code), "team-name"));
   if (abbreviation) label.title = teamName(code);
   return label;
 }
@@ -53,6 +63,8 @@ function teamLabel(code, abbreviation = false) {
 function gameCard(away, home, title) {
   const card = el("details", undefined, "match");
   card.name = "forecast-games";
+  card.style.setProperty("--away-color", teamColor(away));
+  card.style.setProperty("--home-color", teamColor(home));
   const heading = el("summary");
   card.setAttribute("aria-label", `${teamName(away)} at ${teamName(home)} · ${title}`);
   heading.append(el("p", title, "faceoff"));
@@ -81,6 +93,8 @@ function gameDetails(sides, recordDate, projected, lineups) {
   box.append(el("p", `Records and standings entering ${day(recordDate)}`, "game-context-date"));
   for (const {team, info, starter, chances} of sides) {
     const section = el("div", undefined, "game-detail-team");
+    section.dataset.team = team;
+    section.style.setProperty("--team-color", teamColor(team));
     const rank = info?.rank ? `#${info.rank} in the ${info.conference === "E" ? "East" : "West"}` :
       info?.record?.some(Boolean) ? "Conference rank unavailable" : "Conference rank not set";
     section.append(teamLabel(team), el("p", rank, "conference-rank"));
@@ -135,30 +149,293 @@ function gameDetails(sides, recordDate, projected, lineups) {
   return box;
 }
 
-function race(rows) {
-  const top = [...rows].sort((a,b) => b.projected_points - a.projected_points).slice(0,5);
-  const low = Math.floor(Math.min(...top.map(t => t.p10)) / 5) * 5;
-  const high = Math.max(low + 10, Math.ceil(Math.max(...top.map(t => t.p90)) / 5) * 5);
-  const position = n => 100 * (n - low) / (high - low) + "%";
-  const graph = byId("race");
-  const axis = el("div", undefined, "axis");
-  const ticks = el("div", undefined, "ticks");
-  [low,(low+high)/2,high].forEach(n => ticks.append(el("span",n)));
-  axis.append(el("span"),ticks);
-  graph.append(axis);
-  for (const r of top) {
-    const row = el("div", undefined, "race-row");
-    const track = el("div", undefined, "track");
-    const band = el("i", undefined, "band"), dot = el("i", undefined, "dot");
-    band.style.left = position(r.p10);
-    band.style.width = 100 * (r.p90-r.p10)/(high-low) + "%";
-    dot.style.left = position(r.projected_points);
-    track.append(band,dot);
-    track.setAttribute("role","img");
-    track.setAttribute("aria-label", r.p10 + " to " + r.p90 + " points");
-    row.append(teamLabel(r.team, true),track,el("strong",r.projected_points.toFixed(1)));
-    graph.append(row);
+function standingsTrend(snapshot) {
+  const {standings, as_of: cutoff} = snapshot;
+  const history = snapshot.points_history ?? [{date:cutoff, source:"published", points:
+    Object.fromEntries(standings.map(row => [row.team, row.projected_points]))}];
+  const dates = history.map(row => Date.parse(row.date + "T12:00:00Z"));
+  const primary = byId("trend-team"), compare = byId("trend-compare"), scrub = byId("trend-scrub");
+  const canvas = byId("trend-chart"), margin = {left:31, right:16, top:11, bottom:25};
+  const range = dates.at(-1) - dates[0];
+  const ordered = standings.map(row => row.team).sort((a, b) => teamName(a).localeCompare(teamName(b)));
+  const leaders = [...standings].sort((a, b) => b.projected_points - a.projected_points);
+  compare.add(new Option("None", ""));
+  for (const team of ordered) {
+    primary.add(new Option(teamName(team), team));
+    compare.add(new Option(teamName(team), team));
   }
+  primary.value = leaders[0].team;
+  compare.value = leaders[1].team;
+  scrub.max = history.length - 1;
+  scrub.value = scrub.max;
+  scrub.disabled = history.length < 2;
+  document.querySelector(".trend-replay").hidden = !history.some(row => row.source === "replay");
+
+  function selectedTeams() {
+    const main = teamColor(primary.value), other = teamColor(compare.value);
+    const colorGap = [1, 3, 5].reduce((d, i) =>
+      d + Math.abs(parseInt(main.slice(i,i+2),16) - parseInt(other.slice(i,i+2),16)), 0);
+    const teams = [{team:primary.value, color:main}];
+    if (compare.value) teams.push({team:compare.value, color:colorGap < 70 ? "#257a82" : other});
+    return teams;
+  }
+
+  function draw() {
+    const plot = preparePlot(canvas);
+    if (!plot) return;
+    const {ctx, width, height} = plot;
+    const teams = selectedTeams();
+    const series = teams.flatMap(({team}) => history.map(row => row.points[team]));
+    const min = Math.min(...series), max = Math.max(...series);
+    const step = max - min > 26 ? 10 : max - min > 10 ? 5 : 2;
+    const low = Math.floor((min - 0.5) / step) * step;
+    const high = Math.max(low + 3 * step, Math.ceil((max + 0.5) / step) * step);
+    const plotWidth = width - margin.left - margin.right, plotBottom = height - margin.bottom;
+    const x = time => margin.left + (range ? (time - dates[0]) / range : 0.5) * plotWidth;
+    const y = points => plotBottom - (points - low) / (high - low) * (plotBottom - margin.top);
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    for (let tick = low; tick <= high; tick += step) {
+      gridLine(ctx, margin.left, y(tick), width - margin.right, y(tick));
+      ctx.fillText(tick, margin.left - 7, y(tick));
+    }
+    ctx.textBaseline = "alphabetic";
+    if (range) {
+      const ticks = Math.min(width < 345 ? 3 : 5, Math.floor(range / 86400000) + 1);
+      for (let i = 0; i < ticks; i++) {
+        const time = dates[0] + range * i / (ticks - 1);
+        ctx.textAlign = i === 0 ? "left" : i === ticks - 1 ? "right" : "center";
+        ctx.fillText(eastern(time, {month:"short", day:"numeric"}), x(time), height - 7);
+      }
+    }
+
+    const active = Number(scrub.value), activeX = x(dates[active]);
+    gridLine(ctx, activeX, margin.top, activeX, plotBottom, "#92a8c0");
+    for (const [index, {team, color}] of teams.entries()) {
+      ctx.lineWidth = index ? 2 : 2.8;
+      ctx.lineCap = "round";
+      ctx.fillStyle = color;
+      for (let j = 1; j < dates.length; j++) {
+        ctx.setLineDash(history[j-1].source === "replay" ? [4,4] : []);
+        gridLine(ctx, x(dates[j-1]), y(history[j-1].points[team]), x(dates[j]), y(history[j].points[team]), color);
+      }
+      ctx.setLineDash([]);
+      for (let j = 0; j < dates.length; j++) {
+        if (j !== active && dates.length > 24) continue;
+        const px = x(dates[j]), py = y(history[j].points[team]), size = j === active ? 4.5 : 2.3;
+        ctx.beginPath();
+        if (index) ctx.rect(px-size, py-size, size*2, size*2);
+        else ctx.arc(px, py, size, 0, Math.PI * 2);
+        ctx.fill();
+        if (j === active) {
+          ctx.strokeStyle = "#fff";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+      }
+    }
+  }
+
+  function render() {
+    const row = history[Number(scrub.value)];
+    const label = eastern(row.date + "T12:00:00Z", {month:"short", day:"numeric"}) +
+      (row.source === "replay" ? " · Replay" : " · Published");
+    byId("trend-date").textContent = label;
+    scrub.setAttribute("aria-valuetext", label);
+    byId("trend-values").replaceChildren(...selectedTeams().map(({team, color}, index) => {
+      const value = el("div", undefined, "trend-value");
+      value.style.setProperty("--series", color);
+      value.dataset.marker = index ? "square" : "circle";
+      value.append(teamLabel(team, true), el("strong", row.points[team].toFixed(1)));
+      return value;
+    }));
+    for (const option of primary.options) option.disabled = option.value === compare.value;
+    for (const option of compare.options) option.disabled = option.value === primary.value;
+    draw();
+  }
+
+  function selectDate(event) {
+    const {width, left} = canvas.getBoundingClientRect();
+    const time = dates[0] + range * (event.clientX - left - margin.left) / (width - margin.left - margin.right);
+    const closest = dates.reduce((best, date, i) => Math.abs(time - date) < Math.abs(time - dates[best]) ? i : best, 0);
+    if (closest !== Number(scrub.value)) {
+      scrub.value = closest;
+      render();
+    }
+  }
+
+  for (const picker of [primary, compare]) picker.addEventListener("change", render);
+  scrub.addEventListener("input", render);
+  canvas.addEventListener("pointermove", event => { if (event.pointerType === "mouse") selectDate(event); });
+  canvas.addEventListener("pointerdown", selectDate);
+  new ResizeObserver(draw).observe(canvas);
+  render();
+}
+
+function preparePlot(canvas) {
+  const ctx = canvas.getContext("2d");
+  const width = canvas.clientWidth, height = canvas.clientHeight;
+  if (!ctx || !width || !height) return null;
+  const ratio = window.devicePixelRatio || 1;
+  canvas.width = Math.round(width * ratio);
+  canvas.height = Math.round(height * ratio);
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  ctx.font = '11px Inter, Arial, sans-serif';
+  ctx.fillStyle = "#4c607a";
+  return {ctx, width, height};
+}
+
+function gridLine(ctx, x1, y1, x2, y2, color = "#dce6f1") {
+  ctx.strokeStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.stroke();
+}
+
+function teamStrength(ratings) {
+  const canvas = byId("strength-grid"), layer = byId("strength-teams"), tip = byId("strength-tooltip");
+  const markers = [...ratings].sort((a, b) => teamName(a.team).localeCompare(teamName(b.team))).map(row => {
+    const {team, xgf, xga} = row;
+    const button = el("button", undefined, "strength-marker");
+    button.type = "button";
+    button.dataset.team = team;
+    button.style.setProperty("--team-color", teamColor(team));
+    button.setAttribute("aria-label", teamName(team) + ", xG for " + xgf.toFixed(2) + ", xG against " + xga.toFixed(2));
+    if (logos[team]) {
+      const logo = el("img");
+      logo.src = logos[team];
+      logo.alt = "";
+      button.append(logo);
+    } else {
+      button.append(team);
+    }
+    layer.append(button);
+    return {...row, button};
+  });
+  let active = null;
+  let hovered = null;
+  let focused = null;
+
+  function show(marker) {
+    if (active) active.button.removeAttribute("aria-describedby");
+    active = marker;
+    if (!marker) {
+      tip.hidden = true;
+      return;
+    }
+    tip.replaceChildren(teamLabel(marker.team), el("div",
+      "xG for " + marker.xgf.toFixed(2) + " · xG against " + marker.xga.toFixed(2)));
+    tip.hidden = false;
+    marker.button.setAttribute("aria-describedby", tip.id);
+    positionTip(marker);
+  }
+
+  function positionTip(marker) {
+    const rect = marker.button.getBoundingClientRect(), plot = layer.getBoundingClientRect();
+    const width = tip.offsetWidth, height = tip.offsetHeight;
+    const center = rect.left + rect.width / 2 - plot.left;
+    const left = Math.max(5, Math.min(plot.width - width - 5, center - width / 2));
+    const above = rect.top - plot.top - height - 7;
+    tip.style.left = left + "px";
+    tip.style.top = (above < 5 ? rect.bottom - plot.top + 7 : above) + "px";
+  }
+
+  function draw() {
+    const plot = preparePlot(canvas);
+    if (!plot) return;
+    const {ctx, width, height} = plot;
+    const box = {left:35, top:16, right:width-18, bottom:height-28};
+    const step = 0.2;
+    const limits = key => {
+      const values = ratings.map(row => row[key]);
+      return [Math.floor((Math.min(...values) - 0.04) / step) * step,
+              Math.ceil((Math.max(...values) + 0.04) / step) * step];
+    };
+    const [minFor, maxFor] = limits("xgf"), [minAgainst, maxAgainst] = limits("xga");
+    const x = value => box.left + (value - minFor) / (maxFor - minFor) * (box.right - box.left);
+    const y = value => box.top + (value - minAgainst) / (maxAgainst - minAgainst) * (box.bottom - box.top);
+    const mean = key => ratings.reduce((sum, team) => sum + team[key], 0) / ratings.length;
+    const meanX = x(mean("xgf")), meanY = y(mean("xga"));
+    ctx.fillStyle = "#f0f7fa";
+    ctx.fillRect(meanX, box.top, box.right - meanX, meanY - box.top);
+    ctx.fillStyle = "#4c607a";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    for (let tick = minFor; tick <= maxFor + 0.0001; tick += step) {
+      gridLine(ctx, x(tick), box.top, x(tick), box.bottom);
+      ctx.fillText(tick.toFixed(1), x(tick), box.bottom + 8);
+    }
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    for (let tick = minAgainst; tick <= maxAgainst + 0.0001; tick += step) {
+      gridLine(ctx, box.left, y(tick), box.right, y(tick));
+      ctx.fillText(tick.toFixed(1), box.left - 7, y(tick));
+    }
+    ctx.setLineDash([3, 4]);
+    gridLine(ctx, meanX, box.top, meanX, box.bottom, "#a4b9cd");
+    gridLine(ctx, box.left, meanY, box.right, meanY, "#a4b9cd");
+    ctx.setLineDash([]);
+
+    const anchors = markers.map(marker => ({x:x(marker.xgf), y:y(marker.xga)}));
+    const size = markers[0].button.offsetWidth;
+    const positions = spreadLogos(anchors, box, size + 2);
+    markers.forEach(({button, team}, i) => {
+      const p = positions[i], origin = anchors[i];
+      if (Math.hypot(p.x - origin.x, p.y - origin.y) > 4) {
+        gridLine(ctx, origin.x, origin.y, p.x, p.y, "#a4b9cd");
+        ctx.fillStyle = teamColor(team);
+        ctx.fillRect(origin.x-1, origin.y-1, 2, 2);
+      }
+      button.style.left = p.x + "px";
+      button.style.top = p.y + "px";
+    });
+    if (active && !tip.hidden) positionTip(active);
+  }
+
+  for (const marker of markers) {
+    marker.button.addEventListener("pointerenter", () => { hovered = marker; show(marker); });
+    marker.button.addEventListener("pointerleave", () => { hovered = null; show(focused); });
+    marker.button.addEventListener("focus", () => { focused = marker; show(marker); });
+    marker.button.addEventListener("blur", () => { focused = null; show(hovered); });
+    marker.button.addEventListener("click", () => show(marker));
+    marker.button.addEventListener("keydown", event => {
+      if (event.key === "Escape") show(null);
+    });
+  }
+  new ResizeObserver(draw).observe(canvas);
+  draw();
+}
+
+function spreadLogos(anchors, bounds, distance) {
+  const points = anchors.map(point => ({...point}));
+  for (let pass = 0; pass < 50; pass++) {
+    points.forEach((point, i) => {
+      point.x += (anchors[i].x - point.x) * 0.06;
+      point.y += (anchors[i].y - point.y) * 0.06;
+    });
+    for (let i = 0; i < points.length; i++) {
+      const a = points[i];
+      for (let j = i + 1; j < points.length; j++) {
+        const b = points[j];
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const gap = Math.hypot(dx, dy);
+        if (gap >= distance) continue;
+        const shift = (distance - gap) * 0.5;
+        const pushX = gap ? shift * dx / gap : shift;
+        const pushY = gap ? shift * dy / gap : 0;
+        a.x -= pushX;
+        a.y -= pushY;
+        b.x += pushX;
+        b.y += pushY;
+      }
+    }
+    for (const point of points) {
+      point.x = Math.max(bounds.left, Math.min(bounds.right, point.x));
+      point.y = Math.max(bounds.top, Math.min(bounds.bottom, point.y));
+    }
+  }
+  return points;
 }
 
 function matchups(games, context, goalies, cutoff) {
@@ -410,7 +687,8 @@ async function start() {
   stamp.textContent = eastern(s.updated_at,{month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"});
   byId("method").textContent = "We look at how teams and goalies have played recently, then play out the rest of the season thousands of times. Each run starts with the points teams have already earned and allows for hot and cold stretches." +
     (s.latest_result ? " This run includes results through " + day(s.latest_result) + "." : "");
-  race(s.standings);
+  standingsTrend(s);
+  teamStrength(s.teams);
   const current = gameContext.as_of === s.as_of ? gameContext.current : {};
   matchups(s.games, current, s.goalies, s.as_of);
   pastGames(gameContext.historical ?? {});

@@ -6,23 +6,34 @@
   <meta name="description" content="Daily NHL game forecasts, projected standings, team strength and goalie ratings.">
   <title>2-1-2 · NHL forecasts</title>
   <link rel="icon" type="image/png" href="./assets/skater.png">
-  <link rel="stylesheet" href="./style.css?v=club-alignment">
+  <link rel="stylesheet" href="./style.css?v=points-trend">
   <link rel="stylesheet" href="./arcade.css?v=skater">
-  <script type="module" src="./app.js?v=standings-elo-order"></script>
+  <script type="module" src="./app.js?v=points-trend"></script>
 </head>
 <body class="forecast-page">
 <a class="skip" href="#main">Skip to forecasts</a>
 <header><div class="wrap mast"><a class="brand" href="./"><picture><source media="(prefers-reduced-motion: reduce)" srcset="./assets/skater.png"><img class="brand-image" src="./assets/skater.gif" width="43" height="43" alt=""></picture>2-1-2</a>
-<nav aria-label="Sections"><a href="#games">Games</a><a href="#results">Results</a><a href="#standings">Standings</a><a href="#goalies">Goalies</a><a href="./shot-map/">Shot Map</a></nav></div></header>
+<nav aria-label="Sections"><a href="#games">Games</a><a href="#results">Results</a><a href="#standings">Standings</a><a href="#strength">Team strength</a><a href="#goalies">Goalies</a><a href="./shot-map/">Shot Map</a></nav></div></header>
 <main id="main" class="wrap">
   <p id="status" role="status">Loading the latest forecast…</p><noscript>Enable JavaScript to view the forecasts.</noscript>
   <div id="report" hidden>
     <section class="lead" aria-labelledby="headline">
       <div class="intro"><p class="kicker" id="season"></p><h1 id="headline">NHL forecast</h1>
       <p class="dek" id="lead-summary"></p><div class="dateline"><strong>Last model update</strong> <time id="updated"></time></div></div>
-      <figure class="feature"><figcaption><h2>Five highest forecasted team point totals</h2></figcaption>
-        <div class="legend"><i></i> Mean points <span></span> Middle 80% of simulations</div>
-        <div id="race"></div><a href="#standings">See all 32 teams</a>
+      <figure class="feature points-feature"><figcaption><h2>Projected points over time</h2></figcaption>
+        <div class="trend-controls">
+          <label>Team<select id="trend-team"></select></label>
+          <label>Compare<select id="trend-compare"></select></label>
+        </div>
+        <canvas id="trend-chart" aria-hidden="true"></canvas>
+        <div class="trend-readout">
+          <p id="trend-date"></p>
+          <div id="trend-values" aria-live="polite" aria-atomic="true"></div>
+        </div>
+        <input id="trend-scrub" type="range" min="0" step="1" aria-label="Forecast date">
+        <div class="trend-footer"><div class="trend-key"><span class="trend-replay">Historical replay</span><span>Published</span></div>
+          <a href="#standings">Full standings</a>
+        </div>
       </figure>
     </section>
     <section class="block" id="games"><div class="section-head"><div><h2>Upcoming games</h2><p>Win probabilities include overtime and shootouts. All times Eastern.</p></div><label id="day-label">Game date <select id="game-day"></select></label></div>
@@ -49,6 +60,19 @@
           <option value="Pacific">Pacific Division</option>
         </optgroup>
       </select></label></div><div class="table-box" id="standings-table"></div></section>
+    <section class="block" id="strength"><div class="section-head"><div><h2>Team strength</h2>
+      <p>Farther right means more expected goals created. Higher means fewer expected goals allowed.</p></div></div>
+      <figure class="strength-figure" aria-label="NHL team offense and defense">
+        <div class="strength-axis strength-y">xG against per game</div>
+        <div class="strength-plot">
+          <canvas id="strength-grid" aria-hidden="true"></canvas>
+          <div id="strength-teams" role="group" aria-label="Team expected goals ratings"></div>
+          <div id="strength-tooltip" role="tooltip" hidden></div>
+        </div>
+        <div class="strength-axis strength-x">xG for per game</div>
+        <figcaption>Five-on-five ratings from recent games. Hover over or tap a logo for its values. Short lines connect offset logos to their exact positions.</figcaption>
+      </figure>
+    </section>
     <section class="block" id="goalies"><div class="section-head"><div><h2>Goalie ratings</h2><p>Goals saved above expected per 100 unblocked attempts. Estimated start share reflects the team’s recent rotation.</p></div></div><div class="table-box" id="goalies-table"></div></section>
     <section class="notes" id="methodology"><h2>How the forecast works</h2><p id="method"></p>
     <p>Shot data from <a href="https://moneypuck.com/data.htm">MoneyPuck.com</a>. Schedule and scores from the <a href="https://www.nhl.com/schedule">NHL</a>.</p></section>
