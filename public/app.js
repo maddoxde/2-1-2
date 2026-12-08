@@ -171,6 +171,43 @@ async function json(url) {
   if (!response.ok) throw new Error("Forecast request failed");
   return response.json();
 }
+async function pastGames() {
+  const box = byId("results-games"), picker = byId("results-day");
+  try {
+    const games = await json("./data/game-history.json");
+    const dates = [...new Set(games.map(game => game.date))];
+    if (!dates.length) {
+      box.textContent = "No final scores yet.";
+      return;
+    }
+    byId("results-label").hidden = false;
+    for (const date of dates) picker.add(new Option(day(date), date));
+    function render() {
+      box.replaceChildren();
+      for (const game of games.filter(game => game.date === picker.value)) {
+        const card = el("article", undefined, "match");
+        const status = {OT: "Final / OT", SO: "Final / SO"}[game.period] || "Final";
+        card.append(el("p", status, "faceoff"));
+        const home = game.p_home == null ? null : Math.round(100 * game.p_home);
+        const sides = [[game.away, game.away_score, home == null ? null : 100-home],
+                       [game.home, game.home_score, home]];
+        for (const [team, score, odds] of sides) {
+          const row = el("div", undefined, "side");
+          row.append(el("span", teamName(team)), el("strong", score));
+          if (odds != null) row.append(el("span", odds + "% pregame", "venue"));
+          card.append(row);
+        }
+        if (home == null) card.append(el("small", "No saved pregame forecast.", "venue"));
+        box.append(card);
+      }
+    }
+    picker.addEventListener("change", render);
+    render();
+  } catch {
+    box.textContent = "Past games are temporarily unavailable.";
+  }
+}
+
 async function start() {
   const pointer = await json("./data/latest.json");
   if (pointer.schema_version !== 1 || !/^forecast-[0-9a-f]{16}\.json$/.test(pointer.forecast)) throw new Error("Unknown snapshot");
@@ -186,6 +223,7 @@ async function start() {
     (s.latest_result ? " This run includes results through " + day(s.latest_result) + "." : "");
   race(s.standings);
   matchups(s.games);
+  pastGames();
   const team = ["team","Team",teamName,true];
   table("standings",s.standings,[team,["games_played","Played"],["points","Points"],["projected_points","Projected",fixed(1)],["p10","10th pct.",fixed(0)],["p90","90th pct.",fixed(0)]],"projected_points");
   table("teams",s.teams,[team,["xgf","xG for",fixed(2)],["xga","xG allowed",fixed(2),true],["differential","Net xG",signed]],"differential");

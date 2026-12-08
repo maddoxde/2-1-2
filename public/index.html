@@ -10,7 +10,7 @@
 <body>
 <a class="skip" href="#main">Skip to forecasts</a>
 <header><div class="wrap mast"><a class="brand" href="./"><span class="rink" aria-hidden="true"></span>2-1-2</a>
-<nav aria-label="Sections"><a href="#games">Games</a><a href="#standings">Standings</a><a href="#teams">Teams</a><a href="#goalies">Goalies</a></nav></div></header>
+<nav aria-label="Sections"><a href="#games">Games</a><a href="#results">Results</a><a href="#standings">Standings</a><a href="#teams">Teams</a><a href="#goalies">Goalies</a></nav></div></header>
 <main id="main" class="wrap">
   <p id="status" role="status">Loading the latest forecast…</p><noscript>Enable JavaScript to view the forecasts.</noscript>
   <div id="report" hidden>
@@ -24,6 +24,11 @@
     </section>
     <section class="block" id="games"><div class="section-head"><div><h2>Upcoming games</h2><p>Win probabilities include overtime and shootouts. All times Eastern.</p></div><label id="day-label">Game date <select id="game-day"></select></label></div>
       <div id="matchups" class="matchups"></div>
+    </section>
+    <section class="block" id="results"><div class="section-head"><div><h2>Past games</h2>
+      <p>Final scores and the last pregame win odds saved by 2-1-2. Scores update after the daily refresh.</p></div>
+      <label id="results-label" hidden>Game date <select id="results-day"></select></label></div>
+      <div id="results-games" class="matchups" aria-live="polite"></div>
     </section>
     <section class="block" id="standings"><div class="section-head"><div><h2>Projected standings</h2><p>Points teams have earned, plus what we expect them to earn the rest of the season.</p></div><label>Show teams
       <select id="standings-scope">
