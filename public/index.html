@@ -2,22 +2,25 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#102d35">
+  <meta name="theme-color" content="#10294f">
   <meta name="description" content="Daily NHL game forecasts, projected standings, team strength and goalie ratings.">
   <title>2-1-2 · NHL forecasts</title>
-  <link rel="stylesheet" href="./style.css"><script type="module" src="./app.js"></script>
+  <link rel="icon" type="image/png" href="./assets/skater.png">
+  <link rel="stylesheet" href="./style.css?v=club-alignment">
+  <link rel="stylesheet" href="./arcade.css?v=skater">
+  <script type="module" src="./app.js?v=club-alignment"></script>
 </head>
-<body>
+<body class="forecast-page">
 <a class="skip" href="#main">Skip to forecasts</a>
-<header><div class="wrap mast"><a class="brand" href="./"><span class="rink" aria-hidden="true"></span>2-1-2</a>
-<nav aria-label="Sections"><a href="#games">Games</a><a href="#results">Results</a><a href="#standings">Standings</a><a href="#teams">Teams</a><a href="#goalies">Goalies</a></nav></div></header>
+<header><div class="wrap mast"><a class="brand" href="./"><picture><source media="(prefers-reduced-motion: reduce)" srcset="./assets/skater.png"><img class="brand-image" src="./assets/skater.gif" width="43" height="43" alt=""></picture>2-1-2</a>
+<nav aria-label="Sections"><a href="#games">Games</a><a href="#results">Results</a><a href="#standings">Standings</a><a href="#goalies">Goalies</a><a href="./shot-map/">Shot Map</a></nav></div></header>
 <main id="main" class="wrap">
   <p id="status" role="status">Loading the latest forecast…</p><noscript>Enable JavaScript to view the forecasts.</noscript>
   <div id="report" hidden>
     <section class="lead" aria-labelledby="headline">
       <div class="intro"><p class="kicker" id="season"></p><h1 id="headline">NHL forecast</h1>
       <p class="dek" id="lead-summary"></p><div class="dateline"><strong>Last model update</strong> <time id="updated"></time></div></div>
-      <figure class="feature"><figcaption><span class="kicker">Projected standings</span><h2>The points race</h2><p>The five highest projected finishes</p></figcaption>
+      <figure class="feature"><figcaption><h2>Five highest forecasted team point totals</h2></figcaption>
         <div class="legend"><i></i> Mean points <span></span> Middle 80% of simulations</div>
         <div id="race"></div><a href="#standings">See all 32 teams</a>
       </figure>
@@ -46,7 +49,6 @@
           <option value="Pacific">Pacific Division</option>
         </optgroup>
       </select></label></div><div class="table-box" id="standings-table"></div></section>
-    <section class="block" id="teams"><div class="section-head"><div><h2>Team ratings</h2><p>Regulation five-on-five expected goals per game, weighted toward recent results. Lower xG allowed is better.</p></div></div><div class="table-box" id="teams-table"></div></section>
     <section class="block" id="goalies"><div class="section-head"><div><h2>Goalie ratings</h2><p>Goals saved above expected per 100 unblocked attempts. Estimated start share reflects the team’s recent rotation.</p></div></div><div class="table-box" id="goalies-table"></div></section>
     <section class="notes" id="methodology"><h2>How the forecast works</h2><p id="method"></p>
     <p>Shot data from <a href="https://moneypuck.com/data.htm">MoneyPuck.com</a>. Schedule and scores from the <a href="https://www.nhl.com/schedule">NHL</a>.</p></section>

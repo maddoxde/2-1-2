@@ -1,0 +1,190 @@
+:root {
+  color-scheme: light;
+  --ink: #132a39;
+  --muted: #49616e;
+  --page: #edf3f6;
+  --paper: #fff;
+  --line: #c7d6de;
+  --accent: #ab3527;
+  --navy: #174963;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+  color: var(--ink);
+  background: var(--page);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+h1, h2, p { margin: 0; }
+a { color: var(--navy); text-underline-offset: .2em; }
+.wrap { width: min(1160px, calc(100% - 48px)); margin-inline: auto; }
+.mast { background: var(--paper); border-bottom: 1px solid var(--line); }
+.mast-inner { min-height: 62px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.brand { color: var(--ink); font-weight: 850; letter-spacing: -.06em; text-decoration: none; font-size: 1.6rem; }
+.back { font-size: .9rem; font-weight: 650; }
+.back span { margin-left: .2em; }
+.intro { padding: 32px 0 24px; }
+.intro h1 { font-size: clamp(3rem, 6vw, 5.6rem); font-weight: 830; line-height: .95; letter-spacing: -.065em; }
+.intro p { color: var(--muted); max-width: 48ch; margin-top: 14px; font-size: 1.05rem; line-height: 1.45; }
+#status { padding: 24px 0; }
+.lab-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(290px, 1fr); gap: 18px; align-items: start; }
+.ice-panel, .estimate, .controls { border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
+.ice-panel { padding: 18px 22px 16px; }
+.ice-header h2 { font-size: 1.13rem; letter-spacing: -.02em; }
+.ice-header p { color: var(--muted); font-size: .87rem; margin-top: 4px; }
+.setup-link { display: none; }
+#rink { display: block; width: min(100%, 490px); margin: 10px auto 2px; overflow: visible; }
+.markings { pointer-events: none; }
+.blue-line, .red-line, .center-circle, .faceoff { fill: none; }
+.blue-line { stroke: #215baf; stroke-width: .65; }
+.red-line, .faceoff { stroke: #8f2141; stroke-width: .34; }
+.center-circle { stroke: #215baf; stroke-width: .34; }
+.spot { fill: #8f2141; }
+.crease { fill: #a0cdf3; fill-opacity: .28; stroke: #8f2141; stroke-width: .32; }
+.net { fill: #f7fafb; stroke: #8f2141; stroke-width: .42; }
+.boards { fill: none; stroke: #12274a; stroke-width: .64; pointer-events: none; }
+.hex { cursor: pointer; }
+.hex .fill { fill-opacity: .78; stroke: #fffcf7; stroke-opacity: .75; stroke-width: .19; }
+#selection { pointer-events: none; }
+.hex:hover .fill, .hex:focus-visible .fill { fill-opacity: .93; stroke: #163747; stroke-width: .46; }
+.hex:focus { outline: none; }
+#selected-halo { fill: none; stroke: white; stroke-width: 1.25; }
+#selected-outline { fill: none; stroke: #241523; stroke-width: .55; }
+#selected-dot { fill: #101f2e; stroke: white; stroke-width: .32; }
+.ice-footer { display: flex; gap: 8px 20px; flex-wrap: wrap; justify-content: space-between; align-items: center; font-size: .75rem; color: var(--muted); }
+.legend { display: flex; align-items: end; gap: 3px; font-variant-numeric: tabular-nums; }
+.legend span { min-width: 27px; text-align: center; }
+.legend i { display: block; height: 7px; border-radius: 2px; margin-bottom: 2px; }
+.sidebar { display: grid; gap: 12px; }
+.estimate { padding: 18px 20px; background: #13354a; color: #fff; border-color: #13354a; }
+.estimate h2 { font-size: .95rem; font-weight: 650; }
+.probability { font-variant-numeric: tabular-nums; letter-spacing: -.078em; font-weight: 780; line-height: 1; font-size: clamp(3.15rem, 6vw, 5rem); margin: 6px 0 8px; }
+.distance { font-size: .98rem; }
+.sample { color: #c5d9e5; font-size: .82rem; margin-top: 4px; }
+.controls { padding: 16px; display: grid; gap: 12px; }
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px 12px; }
+.controls label { display: block; font-size: .84rem; font-weight: 680; }
+.controls select { display: block; width: 100%; padding: 8px 6px; margin-top: 4px; font: inherit; font-weight: 530; font-size: .98rem; color: var(--ink); background: #f6f9fb; border: 1px solid #aebfc9; border-radius: 7px; }
+
+.method { max-width: 760px; margin: 18px 0 38px; font-size: .89rem; line-height: 1.55; }
+.method summary { cursor: pointer; font-weight: 680; }
+.method p { color: var(--muted); margin-top: 8px; }
+@media (max-width: 760px) {
+  .wrap { width: min(100% - 28px, 540px); }
+  .mast-inner { min-height: 72px; }
+  .intro { padding: 23px 0 18px; }
+  .lab-grid { display: flex; flex-direction: column; gap: 12px; }
+  .sidebar { display: contents; }
+  .ice-panel, .controls, .estimate { width: 100%; }
+  .estimate { order: -1; padding: 10px 14px; position: sticky; top: 6px; z-index: 1; }
+  .estimate h2, .distance { font-size: .88rem; }
+  .probability { font-size: 2.7rem; margin: 3px 0 4px; }
+  .sample { font-size: .77rem; }
+  .ice-panel { padding: 12px; }
+  .setup-link { display: inline-block; font-size: .82rem; font-weight: 650; margin-top: 7px; }
+  .controls { scroll-margin-top: 175px; }
+  .controls select { font-size: 1rem; }
+}
+
+/* Match the typography and masthead of the forecast page. */
+:root {
+  --ink: #102d35;
+  --muted: #52666a;
+  --page: #fcfcf8;
+  --line: #cad5d2;
+  --accent: #d95b35;
+  --navy: #006c60;
+  font-family: "Inter", "Helvetica Neue", Arial, sans-serif;
+}
+.mast { color: white; background: var(--ink); border-bottom: 4px solid #6bd1b1; }
+.mast-inner { min-height: 72px; }
+.brand { color: inherit; font: bold 1.65rem Georgia, serif; }
+.back { color: inherit; }
+.intro h1 { font: normal clamp(3rem, 7vw, 6.8rem)/.9 Georgia, "Times New Roman", serif; letter-spacing: -.075em; }
+.intro p { font: 1.22rem/1.5 Georgia, serif; }
+.ice-header h2 { font: normal 1.65rem/1.1 Georgia, serif; }
+.estimate { background: var(--ink); border-color: var(--ink); }
+.fields { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.player-field { position: relative; grid-column: 1 / -1; }
+.player-field input { width: 100%; padding: 8px; margin-top: 4px; color: var(--ink); background: #f6f9fb; border: 1px solid #aebfc9; border-radius: 7px; font: inherit; }
+.player-options { position: absolute; z-index: 3; inset: 100% 0 auto; max-height: 216px; overflow: auto; overscroll-behavior: contain; background: white; border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 3px 12px #102d3526; }
+.player-options [role="option"], .player-options p { padding: 8px; font-size: .9rem; }
+.player-options [role="option"] { cursor: pointer; }
+.player-options [role="option"]:hover, .player-options [aria-selected="true"] { background: #e6f2ed; }
+@media (max-width: 760px) {
+  .mast-inner { min-height: 72px; }
+  .intro p { font-size: 1.05rem; }
+}
+.distance, .sample { line-height: 1.45; }
+.distance { margin-top: 6px; }
+.sample:empty { display: none; }
+.compare-toggle { grid-column: 1 / -1; display: flex !important; gap: .4em; align-items: center; }
+.compare-toggle input { accent-color: var(--navy); }
+.probabilities.comparing { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 10px; }
+.comparing .probability { font-size: clamp(2rem, 4vw, 3.4rem); }
+.player-name { font-size: .84rem; color: #d6e3e5; }
+
+.benchmark, .goalie-readout {
+  border-top: 1px solid #ffffff40;
+  margin-top: 10px;
+  padding-top: 9px;
+  line-height: 1.4;
+  font-size: .83rem;
+}
+.estimate .probabilities { margin-top: 10px; }
+.estimate .probability { font-size: clamp(3.25rem, 6vw, 5rem); }
+.estimate .comparing .probability { font-size: clamp(2.45rem, 4.5vw, 3.8rem); }
+.probability:empty { display: none; }
+.probabilities .sample { font-size: .92rem; line-height: 1.4; max-width: 32ch; }
+.benchmark strong { font-size: 1.5rem; margin-left: .35em; }
+.estimate h2 { font-size: 1rem; }
+@media (max-width: 760px) {
+  .estimate { padding: 12px 14px; }
+  .estimate .probability { font-size: 3.6rem; }
+  .estimate .comparing .probability { font-size: clamp(2.35rem, 8vw, 3rem); }
+}
+
+.attempt-details { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 4px 14px; }
+.attempt-details summary { cursor: pointer; color: var(--navy); font-size: .9rem; font-weight: 700; padding: 9px 0; }
+.attempt-details details + details { border-top: 1px solid var(--line); }
+.attempt-list { max-height: 23rem; overflow: auto; margin-bottom: 8px; font-size: .8rem; }
+.attempt-list table { width: 100%; border-collapse: collapse; }
+.attempt-list caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.attempt-list th { position: sticky; top: 0; text-align: left; color: var(--ink); background: #ecf4ef; }
+.attempt-list th, .attempt-list td { padding: 5px 6px; border-bottom: 1px solid var(--line); }
+.attempt-list td:first-child { white-space: nowrap; }
+@media (max-width: 760px) {
+  .attempt-details { width: 100%; }
+  .lab-grid:has(.attempt-details details[open]) .estimate { position: static; }
+}
+
+.player-name, .player-options [role="option"] { display: flex; align-items: center; gap: 8px; }
+.team-logo { width: 28px; height: 28px; flex: 0 0 28px; object-fit: contain; }
+.player-name .team-logo { background: #f8faf8; border-radius: 5px; }
+.player-label-text { min-width: 0; }
+.player-club { display: block; font-size: .73rem; line-height: 1.25; opacity: .85; }
+.goalie-readout .player-name { margin-bottom: 7px; }
+.attempt-list td:nth-child(2) { white-space: nowrap; }
+
+.brand { display: flex; align-items: center; gap: 13px; letter-spacing: -.06em; }
+.rink-logo { width: 42px; height: 25px; border: 2px solid #96e0c4; border-radius: 10px; background:
+  radial-gradient(circle at 23% 28%, #96e0c4 2px, transparent 2.5px),
+  radial-gradient(circle at 23% 72%, #96e0c4 2px, transparent 2.5px),
+  radial-gradient(circle at 50% 50%, #96e0c4 2px, transparent 2.5px),
+  radial-gradient(circle at 77% 28%, #96e0c4 2px, transparent 2.5px),
+  radial-gradient(circle at 77% 72%, #96e0c4 2px, transparent 2.5px); }
+.estimate .probability { font-size: clamp(2.1rem, 3.8vw, 3.2rem); letter-spacing: -.055em; }
+.estimate .comparing .probability { font-size: clamp(1.8rem, 3vw, 2.55rem); }
+.chance-help { border-top: 1px solid #ffffff40; margin-top: 10px; padding-top: 8px; font-size: .8rem; line-height: 1.45; }
+.chance-help summary { cursor: pointer; font-weight: 650; }
+.chance-help p { margin-top: 7px; color: #d6e3e5; }
+@media (max-width: 760px) {
+  .estimate { position: static; }
+}
+
+.legend { flex-wrap: wrap; }
+.legend span { white-space: nowrap; }
+.legend span:first-child i { box-shadow: inset 0 0 0 1px #adbac0; }
+
+.matchup-goalie { margin-top: 9px; }
+.probabilities .sample { max-width: none; }
+.attempt-tally { white-space: nowrap; }

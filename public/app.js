@@ -12,6 +12,7 @@ const byId = id => document.getElementById(id);
 const teamName = code => names[code] || code;
 const fixed = digits => number => number.toFixed(digits);
 const percent = number => Math.round(number * 100) + "%";
+const starterPercent = new Intl.NumberFormat("en", {style:"percent", maximumFractionDigits:1});
 const signed = n => (n > 0 ? "+" : "") + n.toFixed(2);
 const eastern = (value, options) => new Intl.DateTimeFormat("en-US", {timeZone:"America/New_York", ...options}).format(new Date(value));
 const day = iso => eastern(iso + "T12:00:00Z", {month:"short", day:"numeric", year:"numeric"});
@@ -20,6 +21,82 @@ function el(tag, value, className) {
   if (value !== undefined) node.textContent = value;
   if (className) node.className = className;
   return node;
+}
+
+let logos = {};
+let openMatch;
+
+function teamLabel(code, abbreviation = false) {
+  const label = el("span", undefined, "team-label");
+  if (logos[code]) {
+    const logo = el("img", undefined, "team-logo");
+    logo.src = logos[code];
+    logo.alt = "";
+    logo.width = 22;
+    logo.height = 22;
+    logo.decoding = "async";
+    label.append(logo);
+  }
+  label.append(el("span", abbreviation ? code : teamName(code)));
+  if (abbreviation) label.title = teamName(code);
+  return label;
+}
+
+function gameCard(away, home, title) {
+  const card = el("details", undefined, "match");
+  card.name = "forecast-games";
+  const heading = el("summary");
+  card.setAttribute("aria-label", `${teamName(away)} at ${teamName(home)} · ${title}`);
+  heading.append(el("p", title, "faceoff"));
+  heading.addEventListener("click", () => {
+    if (card.open) {
+      if (openMatch === card) openMatch = null;
+    } else {
+      if (openMatch) openMatch.open = false;
+      openMatch = card;
+    }
+  });
+  card.append(heading);
+  return {card, heading};
+}
+
+function gameSide(team, context, venue) {
+  const group = el("div", undefined, "game-team");
+  group.append(teamLabel(team));
+  if (context?.record) group.append(el("span", `(${context.record.join("-")})`, "team-record"));
+  if (venue) group.append(el("span", venue, "venue"));
+  return group;
+}
+
+function gameDetails(sides, recordDate, projected) {
+  const box = el("div", undefined, "game-details");
+  box.append(el("p", `Records and standings entering ${day(recordDate)}`, "game-context-date"));
+  for (const {team, info, starter, chances} of sides) {
+    const section = el("div", undefined, "game-detail-team");
+    const rank = info?.rank ? `#${info.rank} in the ${info.conference === "E" ? "East" : "West"}` :
+      info?.record?.some(Boolean) ? "Conference rank unavailable" : "Conference rank not set";
+    section.append(teamLabel(team), el("p", rank, "conference-rank"));
+    if (projected) {
+      section.append(el("p", "Projected starter", "starter-label"));
+      if (chances?.length) {
+        const list = el("ul", undefined, "starter-options");
+        for (const goalie of chances) {
+          const item = el("li");
+          item.append(el("span", goalie.name), el("strong", starterPercent.format(goalie.start_share)));
+          list.append(item);
+        }
+        section.append(list);
+      } else {
+        section.append(el("p", "Rotation estimate unavailable.", "game-context-date"));
+      }
+    } else {
+      section.append(el("p", "Starting goalie", "starter-label"),
+                     el("p", starter || "Starter unavailable", "starter-name"));
+    }
+    box.append(section);
+  }
+  if (projected) box.append(el("p", "Start chances are based on each club’s recent goalie rotation.", "game-context-date"));
+  return box;
 }
 
 function race(rows) {
@@ -43,12 +120,16 @@ function race(rows) {
     track.append(band,dot);
     track.setAttribute("role","img");
     track.setAttribute("aria-label", r.p10 + " to " + r.p90 + " points");
-    row.append(el("b",r.team),track,el("strong",r.projected_points.toFixed(1)));
+    row.append(teamLabel(r.team, true),track,el("strong",r.projected_points.toFixed(1)));
     graph.append(row);
   }
 }
 
-function matchups(games) {
+function matchups(games, context, goalies, cutoff) {
+  const rotations = {};
+  for (const goalie of [...goalies].sort((a, b) => b.start_share - a.start_share)) {
+    (rotations[goalie.team] ??= []).push(goalie);
+  }
   const picker = byId("game-day"), box = byId("matchups");
   const future = games.filter(g => Date.parse(g.start_utc) > Date.now())
     .sort((a,b) => Date.parse(a.start_utc) - Date.parse(b.start_utc));
@@ -62,23 +143,22 @@ function matchups(games) {
   function render() {
     box.replaceChildren();
     for (const g of future.filter(g => g.date === picker.value)) {
-      const card = el("article",undefined,"match");
-      card.setAttribute("aria-label", teamName(g.away) + " at " + teamName(g.home));
       const time = eastern(g.start_utc,{hour:"numeric",minute:"2-digit"});
-      card.append(el("p",time + " ET","faceoff"));
+      const {card, heading} = gameCard(g.away, g.home, time + " ET");
       const away = Math.round(100 * (g.away_ot + g.away_reg));
       for (const [team,prob,venue] of [[g.away,away,"Away"],[g.home,100-away,"Home"]]) {
         const row = el("div",undefined,"side" + (prob > 50 ? " fav" : ""));
-        const label = el("span",teamName(team));
-        label.append(el("small",venue,"venue"));
-        row.append(label,el("span",prob + "%","prob"));
-        card.append(row);
+        row.append(gameSide(team, context[team], venue), el("span",prob + "%","prob"));
+        heading.append(row);
       }
       const bar = el("div",undefined,"bar"), part = el("i");
       bar.setAttribute("aria-hidden","true");
       part.style.width = away + "%";
       bar.append(part);
-      card.append(bar);
+      heading.append(bar);
+      card.append(gameDetails([g.away, g.home].map(team => ({
+        team, info: context[team], chances: rotations[team],
+      })), cutoff, true));
       box.append(card);
     }
   }
@@ -104,9 +184,6 @@ const columnHelp = {
   projected_points: "Average final points across all our season simulations.",
   p10: "About one in ten simulations finish at or below this number.",
   p90: "About one in ten simulations finish at or above this number.",
-  xgf: "Expected goals the team creates per game at five-on-five. Expected goals estimate chance quality.",
-  xga: "Expected goals the team gives up per game at five-on-five. Lower is better.",
-  differential: "Expected goals for minus expected goals allowed per game.",
   start_share: "The estimated share of the club’s starts for this goalie, based on recent usage.",
   gsax_per_100: "Goals saved above expected per 100 unblocked attempts. Positive means fewer goals allowed than the chances would suggest."
 };
@@ -123,6 +200,7 @@ function table(id, rows, columns, initial) {
   for (const [field,label,,ascending] of columns) {
     const th = el("th"), btn = el("button",label);
     th.scope = "col";
+    if (field === "team") th.classList.add("team-column");
     btn.title = "Sort by " + label;
     btn.addEventListener("click",() => {
       asc = field === key ? !asc : Boolean(ascending);
@@ -142,7 +220,7 @@ function table(id, rows, columns, initial) {
       else th.removeAttribute("aria-sort");
     });
     const selection = scope?.value;
-    const allowed = selection ? (conferences[selection] || [selection])
+    const allowed = names[selection] ? [selection] : selection ? (conferences[selection] || [selection])
       .flatMap(division => divisions[division].split(" ")) : null;
     const sorted = rows.filter(row => !allowed || allowed.includes(row.team)).sort((a,b) => {
       const left = key === "team" ? teamName(a.team) : a[key];
@@ -153,7 +231,14 @@ function table(id, rows, columns, initial) {
     body.replaceChildren();
     for (const r of expanded ? sorted : sorted.slice(0,8)) {
       const tr = body.insertRow();
-      for (const [field,,format] of columns) tr.insertCell().textContent = format ? format(r[field]) : r[field];
+      for (const [field,,format] of columns) {
+        const cell = tr.insertCell();
+        if (field === "team") {
+          cell.classList.add("team-column");
+          cell.append(teamLabel(r.team));
+        }
+        else cell.textContent = format ? format(r[field]) : r[field];
+      }
     }
     more.hidden = sorted.length <= 8;
     more.textContent = expanded ? "Show fewer rows" : "Show all " + sorted.length + (id === "goalies" ? " goalie entries" : " teams");
@@ -171,7 +256,7 @@ async function json(url) {
   if (!response.ok) throw new Error("Forecast request failed");
   return response.json();
 }
-async function pastGames() {
+async function pastGames(context) {
   const box = byId("results-games"), picker = byId("results-day");
   try {
     const games = await json("./data/game-history.json");
@@ -185,26 +270,31 @@ async function pastGames() {
     function render() {
       box.replaceChildren();
       for (const game of games.filter(game => game.date === picker.value)) {
-        const card = el("article", undefined, "match");
         const status = {OT: "Final / OT", SO: "Final / SO"}[game.period] || "Final";
-        card.append(el("p", status, "faceoff"));
+        const {card, heading} = gameCard(game.away, game.home, status);
+        const gameContext = context[game.id] ?? {};
         const home = game.p_home == null ? null : Math.round(100 * game.p_home);
-        const sides = [[game.away, game.away_score, home == null ? null : 100-home],
-                       [game.home, game.home_score, home]];
-        for (const [team, score, odds] of sides) {
+        const sides = [["away", game.away_score, home == null ? null : 100 - home],
+                       ["home", game.home_score, home]];
+        for (const [side, score, odds] of sides) {
           const row = el("div", undefined, "side");
-          row.append(el("span", teamName(team)), el("strong", score));
-          if (odds != null) row.append(el("span", odds + "% pregame", "venue"));
-          card.append(row);
+          const values = el("div", undefined, "game-values");
+          values.append(el("strong", score));
+          if (odds != null) values.append(el("span", odds + "% pregame", "venue"));
+          row.append(gameSide(game[side], gameContext[side]), values);
+          heading.append(row);
         }
-        if (home == null) {
-          card.append(el("small", "No pregame odds available.", "venue"));
-        } else {
-          const favorite = game.p_home === 0.5 ? "Even odds" :
-            teamName(game.p_home > 0.5 ? game.home : game.away) + " favored";
+        const details = gameDetails(sides.map(([side]) => ({
+          team: game[side], info: gameContext[side], starter: gameContext.starters?.[side],
+        })), game.date, false);
+        if (home != null) {
           const source = game.odds_source === "replay" ? "Historical replay" : "Saved forecast";
-          card.append(el("small", source + " · " + favorite, "venue"));
+          const note = el("div", source + " · ", "game-context-date game-archive-note");
+          if (game.p_home === 0.5) note.append("Even odds");
+          else note.append(teamLabel(game.p_home > 0.5 ? game.home : game.away), " favored");
+          details.append(note);
         }
+        card.append(details);
         box.append(card);
       }
     }
@@ -215,8 +305,63 @@ async function pastGames() {
   }
 }
 
+function standingsPicker() {
+  const select = byId("standings-scope");
+  const host = select.parentElement;
+  const group = el("optgroup");
+  group.label = "Teams";
+  for (const code of Object.keys(names).sort((a, b) => teamName(a).localeCompare(teamName(b)))) {
+    group.append(new Option(teamName(code), code));
+  }
+  select.append(group);
+
+  const picker = el("details", undefined, "scope-picker");
+  const summary = el("summary");
+  summary.setAttribute("aria-label", "Show teams");
+  const menu = el("div", undefined, "scope-menu");
+  const options = [...select.options].map(option => {
+    const button = el("button");
+    button.type = "button";
+    if (names[option.value]) button.append(teamLabel(option.value));
+    else button.textContent = option.textContent;
+    button.addEventListener("click", () => {
+      select.value = option.value;
+      select.dispatchEvent(new Event("change"));
+      picker.open = false;
+      summary.focus();
+    });
+    menu.append(button);
+    return [option, button];
+  });
+  function showSelection() {
+    const option = select.selectedOptions[0];
+    summary.setAttribute("aria-label", "Show teams: " + option.textContent);
+    summary.replaceChildren(names[option.value] ? teamLabel(option.value) : option.textContent);
+    for (const [candidate, button] of options) button.setAttribute("aria-pressed", candidate === option);
+  }
+  select.addEventListener("change", showSelection);
+  picker.addEventListener("keydown", event => {
+    if (event.key === "Escape" && picker.open) {
+      picker.open = false;
+      summary.focus();
+    }
+  });
+  document.addEventListener("pointerdown", event => {
+    if (!picker.contains(event.target)) picker.open = false;
+  });
+  showSelection();
+  picker.append(summary, menu);
+  host.after(picker);
+  host.hidden = true;
+}
+
 async function start() {
-  const pointer = await json("./data/latest.json");
+  const [pointer, images, gameContext] = await Promise.all([
+    json("./data/latest.json"),
+    json("./shot-map/logos.json").catch(() => ({})),
+    json("./data/game-context.json").catch(() => ({})),
+  ]);
+  logos = images;
   if (pointer.schema_version !== 1 || !/^forecast-[0-9a-f]{16}\.json$/.test(pointer.forecast)) throw new Error("Unknown snapshot");
   const s = await json("./data/" + pointer.forecast);
   if (s.schema_version !== 1) throw new Error("Unknown forecast version");
@@ -229,11 +374,12 @@ async function start() {
   byId("method").textContent = "We look at how teams and goalies have played recently, then play out the rest of the season thousands of times. Each run starts with the points teams have already earned and allows for hot and cold stretches." +
     (s.latest_result ? " This run includes results through " + day(s.latest_result) + "." : "");
   race(s.standings);
-  matchups(s.games);
-  pastGames();
+  const current = gameContext.as_of === s.as_of ? gameContext.current : {};
+  matchups(s.games, current, s.goalies, s.as_of);
+  pastGames(gameContext.historical ?? {});
+  standingsPicker();
   const team = ["team","Team",teamName,true];
   table("standings",s.standings,[team,["games_played","Played"],["points","Points"],["projected_points","Projected",fixed(1)],["p10","10th pct.",fixed(0)],["p90","90th pct.",fixed(0)]],"projected_points");
-  table("teams",s.teams,[team,["xgf","xG for",fixed(2)],["xga","xG allowed",fixed(2),true],["differential","Net xG",signed]],"differential");
   table("goalies",s.goalies,[["name","Goalie",null,true],["team","Club",null,true],["start_share","Start share",percent],["gsax_per_100","GSAx / 100",signed]],"gsax_per_100");
   byId("report").hidden = false;
   byId("status").hidden = true;

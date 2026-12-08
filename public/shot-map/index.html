@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10294f">
+  <meta name="description" content="See where NHL shooters take their chances and how often those attempts score.">
+  <title>Shot Map · 2-1-2</title>
+  <link rel="stylesheet" href="./style.css?v=recent-finishing">
+  <link rel="icon" type="image/png" href="../assets/skater.png">
+  <link rel="stylesheet" href="../arcade.css?v=skater">
+  <script type="module" src="./app.js?v=recent-finishing"></script>
+</head>
+<body class="shot-page">
+  <header class="mast">
+    <div class="wrap mast-inner">
+      <a class="brand" href="../"><picture><source media="(prefers-reduced-motion: reduce)" srcset="../assets/skater.png"><img class="brand-image" src="../assets/skater.gif" width="43" height="43" alt=""></picture>2-1-2</a>
+      <a class="back" href="../">Back to NHL forecast</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <h1>Shot Map</h1>
+      <p>Compare where NHL players shoot and how often they score from each spot.</p>
+    </div>
+    <p id="status" role="status">Loading shot estimates…</p>
+    <noscript>Enable JavaScript to use Shot Map.</noscript>
+    <div id="lab" hidden>
+      <div class="lab-grid">
+        <section class="ice-panel" aria-labelledby="ice-heading">
+          <div class="ice-header">
+            <h2 id="ice-heading">Observed scoring by location</h2>
+            <p>Blue means attempts with no goals. Warmer colors mean higher observed scoring rates. Blank hexes have no attempts. Pick a hex for the goalie-adjusted estimate. In a comparison between two shooters, the left half of each hex shows the first shooter and the right half shows the second shooter.</p>
+            <a class="setup-link" href="#controls">Edit shot setup ↓</a>
+          </div>
+          <svg id="rink" viewBox="-3 -3 91 106" aria-labelledby="ice-heading">
+            <defs>
+              <clipPath id="boards"><path d="M0 100V28A28 28 0 0 1 28 0H57A28 28 0 0 1 85 28V100Z"/></clipPath>
+              <clipPath id="shooting-area"><rect y="11" width="85" height="89"/></clipPath>
+            </defs>
+            <g clip-path="url(#boards)">
+              <rect width="85" height="100" fill="#f0f7ff"/>
+              <g id="hexes" clip-path="url(#shooting-area)" role="group" aria-label="Shot locations"></g>
+              <g class="markings" aria-hidden="true">
+                <path class="blue-line" d="M0 75H85"/>
+                <path class="red-line" d="M0 11H85M0 100H85"/>
+                <path class="center-circle" d="M27.5 100a15 15 0 0 1 30 0"/>
+                <circle class="faceoff" cx="20.5" cy="31" r="15"/>
+                <circle class="faceoff" cx="64.5" cy="31" r="15"/>
+                <circle class="spot" cx="20.5" cy="31" r=".8"/>
+                <circle class="spot" cx="64.5" cy="31" r=".8"/>
+                <circle class="spot" cx="20.5" cy="80" r=".8"/>
+                <circle class="spot" cx="64.5" cy="80" r=".8"/>
+                <path class="crease" d="M38.5 11V15Q42.5 19 46.5 15V11Z"/>
+                <path class="net" d="M39.5 11V8Q42.5 6 45.5 8V11Z"/>
+              </g>
+              <g id="selection" aria-hidden="true">
+                <polygon id="selected-halo"/>
+                <polygon id="selected-outline"/>
+                <circle id="selected-dot" r="1.05"/>
+              </g>
+            </g>
+            <path class="boards" d="M0 100V28A28 28 0 0 1 28 0H57A28 28 0 0 1 85 28V100Z" aria-hidden="true"/>
+          </svg>
+          <div class="ice-footer">
+            <div class="legend" id="legend" aria-label="Observed scoring rate color scale"></div>
+            <span id="legend-caption">Observed goals per attempt</span>
+          </div>
+        </section>
+
+        <div class="sidebar">
+          <section class="estimate" aria-labelledby="estimate-heading">
+            <h2 id="estimate-heading">Scoring from this hex</h2>
+            <div id="readout" aria-live="polite" aria-atomic="true">
+              <p class="distance" id="location"></p>
+              <p class="player-name matchup-goalie" id="matchup-goalie"></p>
+              <div class="probabilities" id="probabilities">
+                <div>
+                  <p class="player-name" id="first-name"></p>
+                  <div class="probability" id="probability">—</div>
+                  <p class="sample" id="first-estimate-label"></p>
+                  <p class="sample" id="first-sample"></p>
+                </div>
+                <div id="second-result" hidden>
+                  <p class="player-name" id="second-name"></p>
+                  <div class="probability" id="second-probability"></div>
+                  <p class="sample" id="second-estimate-label"></p>
+                  <p class="sample" id="second-sample"></p>
+                </div>
+              </div>
+            </div>
+            <details class="chance-help">
+              <summary>What goes into the estimate?</summary>
+              <p>The estimate starts with the league’s shooting results over the latest three seasons. It adjusts for the shooter’s finishing from across the rink, giving recent seasons more weight, and for how the goalie has performed against comparable shots.</p>
+              <p>The season picker changes the rink colors, shot counts, and attempt list. The current matchup estimate uses the same recent evidence regardless of the season displayed.</p>
+              <div class="goalie-readout" id="goalie-readout" hidden>
+                <p id="goalie-estimate"></p>
+                <p class="sample" id="sample"></p>
+              </div>
+            </details>
+          </section>
+
+          <div class="attempt-details" id="attempt-details" hidden>
+            <details id="first-attempts">
+              <summary></summary>
+              <div class="attempt-list"></div>
+            </details>
+            <details id="second-attempts">
+              <summary></summary>
+              <div class="attempt-list"></div>
+            </details>
+          </div>
+
+          <form class="controls" id="controls" aria-label="Shot setup">
+            <div class="fields">
+              <div class="player-field">
+                <label for="shooter">Shooter</label>
+                <input id="shooter" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="shooter-options" autocomplete="off" spellcheck="false">
+                <div class="player-options" id="shooter-options" role="listbox" aria-label="Shooters" hidden></div>
+              </div>
+              <label>Shooter’s season<select id="season"></select></label>
+              <label class="compare-toggle"><input id="compare" type="checkbox" aria-controls="second-setup"> Compare two shooters</label>
+              <div class="player-field" id="second-setup" hidden>
+                <label for="second-shooter">Second shooter</label>
+                <input id="second-shooter" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="second-shooter-options" autocomplete="off" spellcheck="false">
+                <div class="player-options" id="second-shooter-options" role="listbox" aria-label="Second shooter matches" hidden></div>
+              </div>
+              <label id="second-season-field" hidden>Second shooter’s season<select id="second-season"></select></label>
+              <div class="player-field">
+                <label for="goalie">Goalie</label>
+                <input id="goalie" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="goalie-options" autocomplete="off" spellcheck="false">
+                <div class="player-options" id="goalie-options" role="listbox" aria-label="Goalies" hidden></div>
+              </div>
+              <label>Shot type<select id="kind"></select></label>
+            </div>
+            <p id="season-status" role="status" hidden></p>
+          </form>
+        </div>
+      </div>
+      <details class="method">
+        <summary>Data info</summary>
+        <p>The pickers include players who appeared in the current season and meet the sample minimums of 100 attempts for shooters or 400 attempts faced for goalies. Club labels reflect each player’s latest appearance in the data.</p>
+        <p id="data-summary"></p>
+        <p>Shot data from <a href="https://moneypuck.com/data.htm">MoneyPuck.com</a>. Team names and logos from NHL schedules.</p>
+      </details>
+    </div>
+  </main>
+</body>
+</html>

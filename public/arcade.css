@@ -1,0 +1,117 @@
+:root {
+  --arcade-display: "Inter", "Helvetica Neue", Arial, sans-serif;
+  --arcade-numbers: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --arcade-ink: #12274a;
+  --arcade-blue: #084da1;
+  --arcade-line: #b6c9e2;
+  --arcade-ice: #e0edfc;
+  --arcade-red: #c23736;
+  --arcade-paper: #fbfdff;
+  --arcade-shadow: #b4cbe9;
+  --ink: var(--arcade-ink);
+  --muted: #435b77;
+  --page: #eef4fc;
+  --paper: var(--arcade-paper);
+  --rule: var(--arcade-line);
+  --line: var(--arcade-line);
+  --green: var(--arcade-blue);
+  --navy: var(--arcade-blue);
+  --orange: var(--arcade-red);
+  --accent: var(--arcade-red);
+  --ice: var(--arcade-ice);
+  color: var(--arcade-ink);
+  background: var(--page);
+}
+
+body > header {
+  background: #10294f;
+  color: #f5faff;
+  border-bottom: 4px solid #68aaf6;
+}
+body > header .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  color: inherit;
+  text-decoration: none;
+  font: 800 1.55rem/1 var(--arcade-display);
+  letter-spacing: -.06em;
+  white-space: nowrap;
+}
+.brand picture { display: block; flex: none; }
+.brand-image {
+  display: block;
+  width: 43px;
+  height: 43px;
+  object-fit: contain;
+}
+body > header :is(nav a, .back) {
+  font-family: var(--arcade-display);
+  font-size: .88rem;
+  font-weight: 650;
+  letter-spacing: 0;
+  color: inherit;
+}
+body > header :is(nav a, .back):hover { color: #b1d5ff; }
+:focus-visible { outline: 3px solid var(--arcade-red); outline-offset: 3px; }
+
+.intro h1 {
+  font: 800 clamp(2.3rem, 6vw, 5rem)/1.02 var(--arcade-display);
+  letter-spacing: -.055em;
+}
+.intro p, .intro .dek { font: 1rem/1.55 "Inter", "Helvetica Neue", Arial, sans-serif; }
+.feature h2, .block h2, .notes h2, .ice-header h2 {
+  font: 750 clamp(1.25rem, 2.5vw, 1.9rem)/1.15 var(--arcade-display);
+  letter-spacing: -.03em;
+}
+.feature {
+  background: var(--arcade-ice);
+  border: 2px solid var(--arcade-blue);
+  box-shadow: 4px 4px 0 var(--arcade-shadow);
+}
+.kicker, .match .faceoff, .estimate h2 {
+  font-family: var(--arcade-display);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.dateline, .track, .prob, .game-values strong, .race-row > strong, .probabilities .probability {
+  font-family: var(--arcade-numbers);
+}
+.probabilities .probability { letter-spacing: -.065em; }
+.dateline { font-size: .75rem; }
+.block { border-top: 2px solid var(--arcade-line); }
+.match {
+  border: 1px solid var(--arcade-line);
+  border-top: 3px solid var(--arcade-blue);
+  box-shadow: 2px 2px 0 #d5e3f4;
+  background: var(--arcade-paper);
+}
+.game-detail-team { background: var(--arcade-ice); }
+.more { background: var(--arcade-paper); }
+.more:hover, .scope-menu button:hover, .scope-menu button[aria-pressed="true"] {
+  background: var(--arcade-ice);
+}
+.forecast-page thead { background: var(--arcade-ice); }
+.forecast-page th[aria-sort] button { color: var(--arcade-blue); }
+.forecast-page tbody tr:hover { background: #eaf2fc; }
+.forecast-page .band { background: #82b5f4; }
+.forecast-page .legend span { background: #82b5f4; }
+.forecast-page .track { background-image: linear-gradient(90deg, #a5c2e6 1px, transparent 1px); }
+.ice-panel, .estimate, .controls, .attempt-details {
+  border-radius: 2px;
+  box-shadow: 3px 3px 0 var(--arcade-shadow);
+}
+.ice-panel { border-top: 3px solid var(--arcade-blue); }
+.estimate { background: #142c51; border-color: #142c51; }
+.controls select, .player-field input, .player-options { border-radius: 2px; }
+.player-options [role="option"]:hover, .player-options [aria-selected="true"] {
+  background: var(--arcade-ice);
+}
+.attempt-list th { background: var(--arcade-ice); }
+
+@media (max-width: 620px) {
+  body > header .brand { font-size: 1.3rem; }
+  body > header :is(nav a, .back) { font-size: .8rem; }
+  .brand picture { display: block; flex: none; }
+.brand-image { width: 35px; height: 35px; }
+}

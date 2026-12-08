@@ -34,3 +34,39 @@ radial-gradient(circle at 77% 72%,#96e0c4 2px,transparent 2.5px)}nav{display:fle
 th:first-child .column-help { left: 0; right: auto; }
 th:hover .column-help, th:focus-within .column-help { opacity: 1; }
 .more[hidden] { display: none; }
+
+.team-label { display: inline-flex; align-items: center; gap: 6px; vertical-align: middle; }
+.team-column,
+#goalies-rows th:nth-child(2),
+#goalies-rows td:nth-child(2) { text-align: left; }
+.team-logo { display: block; flex: 0 0 22px; width: 22px; height: 22px; object-fit: contain; }
+.race-row, .axis { grid-template-columns: 58px minmax(65px, 1fr) 4ch; }
+.race-row .team-label { font-weight: 700; }
+.race-row .team-logo { width: 19px; height: 19px; flex-basis: 19px; }
+.matchups { align-items: start; }
+.match summary { cursor: pointer; list-style: none; }
+.match summary::-webkit-details-marker { display: none; }
+.match summary .faceoff { display: flex; justify-content: space-between; align-items: center; }
+.match summary .faceoff::after { content: "+"; font-size: 1.05rem; color: var(--green); }
+.match[open] summary .faceoff::after { content: "−"; }
+.match summary .side { align-items: center; min-height: 29px; }
+.game-team, .game-values { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 5px; }
+.game-values { justify-content: flex-end; flex-shrink: 0; }
+.team-record { color: var(--muted); font-size: .72rem; font-weight: 400; white-space: nowrap; }
+.game-team .venue, .game-values .venue { margin: 0; white-space: nowrap; }
+.game-details { border-top: 1px solid var(--rule); margin-top: 12px; padding-top: 10px; display: grid; gap: 9px; }
+.game-context-date, .conference-rank { color: var(--muted); font-size: .76rem; margin: 0; line-height: 1.4; }
+.game-detail-team { padding: 7px 9px; background: #f1f7f3; font-size: .88rem; }
+.game-detail-team > .team-label { font-weight: 700; }
+.starter-label { font-size: .74rem; font-weight: 700; margin: 6px 0 2px; }
+.starter-name { margin: 0; }
+.starter-options { list-style: none; padding: 0; margin: 0; }
+.starter-options li { display: flex; justify-content: space-between; gap: 8px; }
+.starter-options li:first-child { font-weight: 700; }
+.game-archive-note .team-logo { width: 16px; height: 16px; flex-basis: 16px; }
+.scope-picker { position: relative; flex: 0 0 auto; font-size: .82rem; }
+.scope-picker summary { cursor: pointer; background: white; border: 1px solid var(--rule); padding: 8px 12px; }
+.scope-menu { display: grid; position: absolute; right: 0; top: 100%; min-width: min(18rem, 85vw); max-height: 62vh; overflow: auto; background: white; border: 1px solid var(--rule); z-index: 2; }
+.scope-menu button { color: var(--ink); border: 0; text-align: left; padding: 7px 10px; font: inherit; background: white; cursor: pointer; }
+.scope-menu button:hover, .scope-menu button[aria-pressed="true"] { background: var(--ice); }
+@media (max-width: 620px) { .scope-menu { left: 0; right: auto; } }
