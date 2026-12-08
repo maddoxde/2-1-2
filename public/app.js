@@ -68,7 +68,7 @@ function gameSide(team, context, venue) {
   return group;
 }
 
-function gameDetails(sides, recordDate, projected) {
+function gameDetails(sides, recordDate, projected, lineups) {
   const box = el("div", undefined, "game-details");
   box.append(el("p", `Records and standings entering ${day(recordDate)}`, "game-context-date"));
   for (const {team, info, starter, chances} of sides) {
@@ -76,9 +76,19 @@ function gameDetails(sides, recordDate, projected) {
     const rank = info?.rank ? `#${info.rank} in the ${info.conference === "E" ? "East" : "West"}` :
       info?.record?.some(Boolean) ? "Conference rank unavailable" : "Conference rank not set";
     section.append(teamLabel(team), el("p", rank, "conference-rank"));
+    const report = lineups?.teams[team];
     if (projected) {
-      section.append(el("p", "Projected starter", "starter-label"));
-      if (chances?.length) {
+      if (report) {
+        section.append(el("p", "NHL projected starter", "starter-label"),
+                       el("p", report.projected_goalie, "starter-name"));
+        for (const [label, names] of [["Injured", report.injured], ["Scratched", report.scratched]]) {
+          if (names.length) section.append(el("p", label + " · " + names.join(", "), "game-context-date"));
+        }
+        const source = el("a", "NHL lineup report");
+        source.href = report.source;
+        section.append(source);
+      } else if (chances?.length) {
+        section.append(el("p", "Starter estimate from recent rotation", "starter-label"));
         const list = el("ul", undefined, "starter-options");
         for (const goalie of chances) {
           const item = el("li");
@@ -95,7 +105,21 @@ function gameDetails(sides, recordDate, projected) {
     }
     box.append(section);
   }
-  if (projected) box.append(el("p", "Start chances are based on each club’s recent goalie rotation.", "game-context-date"));
+  if (projected && !lineups) {
+    box.append(el("p", "Game-day lineup report pending.", "game-context-date"));
+  }
+  if (lineups) {
+    const checked = eastern(lineups.checked_at, {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
+    const details = ["Lineups checked " + checked + " ET"];
+    const reports = Object.values(lineups.teams);
+    if (reports.some(r => r.skaters_used || r.goalie_used)) {
+      const swing = (lineups.change_home * 100).toFixed(1);
+      details.push("Home win chance " + (swing > 0 ? "+" : "") + swing + " percentage points from lineup updates");
+    } else {
+      details.push("Forecast uses recent team and goalie ratings");
+    }
+    box.append(el("p", details.join(" · "), "game-context-date"));
+  }
   return box;
 }
 
@@ -158,7 +182,7 @@ function matchups(games, context, goalies, cutoff) {
       heading.append(bar);
       card.append(gameDetails([g.away, g.home].map(team => ({
         team, info: context[team], chances: rotations[team],
-      })), cutoff, true));
+      })), cutoff, true, g.lineups));
       box.append(card);
     }
   }
