@@ -182,6 +182,7 @@ const columnHelp = {
   games_played: "Regular-season games completed.",
   points: "Standings points earned so far. A win earns two points and an overtime or shootout loss earns one.",
   projected_points: "Average final points across all our season simulations.",
+  elo: "Team strength rating updated after each game using results and five-on-five chances. Higher is stronger.",
   p10: "About one in ten simulations finish at or below this number.",
   p90: "About one in ten simulations finish at or above this number.",
   start_share: "The estimated share of the club’s starts for this goalie, based on recent usage.",
@@ -364,7 +365,7 @@ async function start() {
   logos = images;
   if (pointer.schema_version !== 1 || !/^forecast-[0-9a-f]{16}\.json$/.test(pointer.forecast)) throw new Error("Unknown snapshot");
   const s = await json("./data/" + pointer.forecast);
-  if (s.schema_version !== 1) throw new Error("Unknown forecast version");
+  if (![1, 2].includes(s.schema_version)) throw new Error("Unknown forecast version");
   byId("season").textContent = s.season + "–" + String(s.season+1).slice(-2) + " regular season";
   byId("lead-summary").textContent = "Game odds and projected finishes for all 32 teams, based on " +
     s.simulations.toLocaleString("en-US") + " simulations of the season from " + day(s.as_of) + ".";
@@ -379,7 +380,10 @@ async function start() {
   pastGames(gameContext.historical ?? {});
   standingsPicker();
   const team = ["team","Team",teamName,true];
-  table("standings",s.standings,[team,["games_played","Played"],["points","Points"],["projected_points","Projected",fixed(1)],["p10","10th pct.",fixed(0)],["p90","90th pct.",fixed(0)]],"projected_points");
+  const standingsColumns = [team,["games_played","Played"],["points","Points"],["projected_points","Projected",fixed(1)]];
+  if (s.schema_version === 2) standingsColumns.push(["elo","Elo",fixed(1)]);
+  standingsColumns.push(["p10","10th pct.",fixed(0)],["p90","90th pct.",fixed(0)]);
+  table("standings",s.standings,standingsColumns,"projected_points");
   table("goalies",s.goalies,[["name","Goalie",null,true],["team","Club",null,true],["start_share","Start share",percent],["gsax_per_100","GSAx / 100",signed]],"gsax_per_100");
   byId("report").hidden = false;
   byId("status").hidden = true;
