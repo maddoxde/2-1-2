@@ -63,7 +63,6 @@ th:hover .column-help, th:focus-within .column-help { opacity: 1; }
 .starter-options { list-style: none; padding: 0; margin: 0; }
 .starter-options li { display: flex; justify-content: space-between; gap: 8px; }
 .starter-options li:first-child { font-weight: 700; }
-.game-archive-note .team-logo { width: 16px; height: 16px; flex-basis: 16px; }
 .scope-picker { position: relative; flex: 0 0 auto; font-size: .82rem; }
 .scope-picker summary { cursor: pointer; background: white; border: 1px solid var(--rule); padding: 8px 12px; }
 .scope-menu { display: grid; position: absolute; right: 0; top: 100%; min-width: min(18rem, 85vw); max-height: 62vh; overflow: auto; background: white; border: 1px solid var(--rule); z-index: 2; }

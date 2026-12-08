@@ -10,6 +10,14 @@ const names = {
 };
 const byId = id => document.getElementById(id);
 const teamName = code => names[code] || code;
+const shortNames = {
+  ANA:"Anaheim", BOS:"Boston", BUF:"Buffalo", CAR:"Carolina", CBJ:"Columbus", CGY:"Calgary",
+  CHI:"Chicago", COL:"Colorado", DAL:"Dallas", DET:"Detroit", EDM:"Edmonton", FLA:"Florida",
+  LAK:"Los Angeles", MIN:"Minnesota", MTL:"Montréal", NJD:"New Jersey", NSH:"Nashville",
+  NYI:"Islanders", NYR:"Rangers", OTT:"Ottawa", PHI:"Philadelphia", PIT:"Pittsburgh", SEA:"Seattle",
+  SJS:"San Jose", STL:"St. Louis", TBL:"Tampa Bay", TOR:"Toronto", UTA:"Utah", VAN:"Vancouver",
+  VGK:"Vegas", WPG:"Winnipeg", WSH:"Washington"
+};
 const fixed = digits => number => number.toFixed(digits);
 const percent = number => Math.round(number * 100) + "%";
 const starterPercent = new Intl.NumberFormat("en", {style:"percent", maximumFractionDigits:1});
@@ -314,10 +322,10 @@ async function pastGames(context) {
         })), game.date, false);
         if (home != null) {
           const source = game.odds_source === "replay" ? "Historical replay" : "Saved forecast";
-          const note = el("div", source + " · ", "game-context-date game-archive-note");
-          if (game.p_home === 0.5) note.append("Even odds");
-          else note.append(teamLabel(game.p_home > 0.5 ? game.home : game.away), " favored");
-          details.append(note);
+          const favorite = game.p_home > 0.5 ? game.home : game.away;
+          const oddsNote = game.p_home === 0.5 ? "Even odds" :
+            (shortNames[favorite] ?? teamName(favorite)) + " favored";
+          details.append(el("p", source + " · " + oddsNote, "game-context-date"));
         }
         card.append(details);
         box.append(card);
