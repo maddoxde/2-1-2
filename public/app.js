@@ -123,6 +123,10 @@ function gameDetails(sides, recordDate, projected, lineups) {
     if (reports.some(r => r.skaters_used || r.goalie_used)) {
       const swing = (lineups.change_home * 100).toFixed(1);
       details.push("Home win chance " + (swing > 0 ? "+" : "") + swing + " percentage points from lineup updates");
+      if (lineups.special_teams_change_home != null) {
+        const special = (lineups.special_teams_change_home * 100).toFixed(1);
+        details.push("Special teams " + (special > 0 ? "+" : "") + special + " pp");
+      }
     } else {
       details.push("Forecast uses recent team and goalie ratings");
     }
