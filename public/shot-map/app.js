@@ -361,25 +361,24 @@ function setup(model) {
         : percent.format(predict(profile.player, selectedIndex));
       byId(prefix + "-estimate-label").textContent = leagueMatchup
         ? "Observed league scoring rate"
-        : "Current matchup estimate";
-      const sample = byId(prefix + "-sample");
-      const tally = document.createElement("span");
-      tally.className = "attempt-tally";
-      tally.textContent = count
-        ? `${integer.format(goals)} ${goals === 1 ? "goal" : "goals"} on ${integer.format(count)} ${count === 1 ? "attempt" : "attempts"}`
-        : "No recorded attempts here";
-      sample.replaceChildren(tally, ` · ${time}`);
+        : "Estimated goal percentage";
+      const scorer = profile.player.id ? profile.player.name : "League shooters";
+      const tally = count
+        ? `${scorer} scored ${integer.format(goals)} ${goals === 1 ? "goal" : "goals"} on ${integer.format(count)} ${count === 1 ? "attempt" : "attempts"}`
+        : `No recorded attempts for ${profile.player.id ? scorer : "league shooters"} from this hex`;
+      byId(prefix + "-sample").textContent = `${tally} · ${time}`;
       showAttempts(detailPanels[i], profile.player, selectedIndex, type, years[i], i === 0 || comparing ? count : 0);
     }
     byId("attempt-details").hidden = detailPanels.every(panel => panel.hidden);
     byId("goalie-readout").hidden = !keeper.id;
     if (keeper.id) {
-      byId("goalie-estimate").textContent = "Goalie adjustment uses results across all available seasons.";
       const attempts = countAt(keeper.counts, selectedIndex);
+      const lastName = keeper.name.split(" ").pop();
       const shotLabel = type ? `${model.types[type].toLowerCase()} ` : "";
       const allTypes = type ? "" : " across all shot types";
       byId("sample").textContent =
-        `Faced ${integer.format(attempts)} ${shotLabel}${attempts === 1 ? "attempt" : "attempts"} from this hex${allTypes}`;
+        `${lastName} has faced ${integer.format(attempts)} ${shotLabel}${attempts === 1 ? "attempt" : "attempts"} from this hex${allTypes}.`;
+      byId("goalie-period").textContent = `Sample covers ${seasonLabel(model.firstSeason)} through ${through}.`;
     }
 
     function observed(profile, index) {

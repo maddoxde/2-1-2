@@ -187,4 +187,3 @@ a { color: var(--navy); text-underline-offset: .2em; }
 
 .matchup-goalie { margin-top: 9px; }
 .probabilities .sample { max-width: none; }
-.attempt-tally { white-space: nowrap; }

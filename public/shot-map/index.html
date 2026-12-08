@@ -6,10 +6,10 @@
   <meta name="theme-color" content="#10294f">
   <meta name="description" content="See where NHL shooters take their chances and how often those attempts score.">
   <title>Shot Map · 2-1-2</title>
-  <link rel="stylesheet" href="./style.css?v=recent-finishing">
+  <link rel="stylesheet" href="./style.css?v=shot-stat-labels">
   <link rel="icon" type="image/png" href="../assets/skater.png">
   <link rel="stylesheet" href="../arcade.css?v=skater">
-  <script type="module" src="./app.js?v=recent-finishing"></script>
+  <script type="module" src="./app.js?v=shot-stat-labels"></script>
 </head>
 <body class="shot-page">
   <header class="mast">
@@ -94,8 +94,8 @@
               <p>The estimate starts with the league’s shooting results over the latest three seasons. It adjusts for the shooter’s finishing from across the rink, giving recent seasons more weight, and for how the goalie has performed against comparable shots.</p>
               <p>The season picker changes the rink colors, shot counts, and attempt list. The current matchup estimate uses the same recent evidence regardless of the season displayed.</p>
               <div class="goalie-readout" id="goalie-readout" hidden>
-                <p id="goalie-estimate"></p>
                 <p class="sample" id="sample"></p>
+                <p id="goalie-period"></p>
               </div>
             </details>
           </section>
