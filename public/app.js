@@ -197,7 +197,14 @@ async function pastGames() {
           if (odds != null) row.append(el("span", odds + "% pregame", "venue"));
           card.append(row);
         }
-        if (home == null) card.append(el("small", "No saved pregame forecast.", "venue"));
+        if (home == null) {
+          card.append(el("small", "No pregame odds available.", "venue"));
+        } else {
+          const favorite = game.p_home === 0.5 ? "Even odds" :
+            teamName(game.p_home > 0.5 ? game.home : game.away) + " favored";
+          const source = game.odds_source === "replay" ? "Historical replay" : "Saved forecast";
+          card.append(el("small", source + " · " + favorite, "venue"));
+        }
         box.append(card);
       }
     }
