@@ -144,7 +144,12 @@ function standingsTrend(snapshot) {
   const dates = history.map(row => Date.parse(row.date + "T12:00:00Z"));
   const primary = byId("trend-team"), compare = byId("trend-compare"), scrub = byId("trend-scrub");
   const canvas = byId("trend-chart"), margin = {left:31, right:16, top:11, bottom:25};
-  const range = dates.at(-1) - dates[0];
+  const seasonEndDate = snapshot.games.reduce((latest, game) => game.date > latest ? game.date : latest,
+    snapshot.latest_result ?? cutoff);
+  const publishedThrough = dates.at(-1);
+  const seasonEnd = Math.max(publishedThrough, Date.parse(seasonEndDate + "T12:00:00Z"));
+  const range = seasonEnd - dates[0];
+  const shortDate = value => eastern(value, {month:"short", day:"numeric"});
   const ordered = standings.map(row => row.team).sort((a, b) => teamName(a).localeCompare(teamName(b)));
   const leaders = [...standings].sort((a, b) => b.projected_points - a.projected_points);
   compare.add(new Option("None", ""));
@@ -158,6 +163,9 @@ function standingsTrend(snapshot) {
   scrub.value = scrub.max;
   scrub.disabled = history.length < 2;
   document.querySelector(".trend-replay").hidden = !history.some(row => row.source === "replay");
+  const futureKey = byId("trend-future");
+  futureKey.hidden = seasonEnd <= publishedThrough;
+  futureKey.textContent = "Current estimate to " + shortDate(seasonEnd);
 
   function selectedTeams() {
     const main = teamColor(primary.value), other = teamColor(compare.value);
@@ -181,6 +189,12 @@ function standingsTrend(snapshot) {
     const plotWidth = width - margin.left - margin.right, plotBottom = height - margin.bottom;
     const x = time => margin.left + (range ? (time - dates[0]) / range : 0.5) * plotWidth;
     const y = points => plotBottom - (points - low) / (high - low) * (plotBottom - margin.top);
+    if (seasonEnd > publishedThrough) {
+      ctx.save();
+      ctx.fillStyle = "#eaf1fa";
+      ctx.fillRect(x(publishedThrough), margin.top, x(seasonEnd) - x(publishedThrough), plotBottom - margin.top);
+      ctx.restore();
+    }
     ctx.textAlign = "right";
     ctx.textBaseline = "middle";
     for (let tick = low; tick <= high; tick += step) {
@@ -193,7 +207,7 @@ function standingsTrend(snapshot) {
       for (let i = 0; i < ticks; i++) {
         const time = dates[0] + range * i / (ticks - 1);
         ctx.textAlign = i === 0 ? "left" : i === ticks - 1 ? "right" : "center";
-        ctx.fillText(eastern(time, {month:"short", day:"numeric"}), x(time), height - 7);
+        ctx.fillText(shortDate(time), x(time), height - 7);
       }
     }
 
@@ -206,6 +220,11 @@ function standingsTrend(snapshot) {
       for (let j = 1; j < dates.length; j++) {
         ctx.setLineDash(history[j-1].source === "replay" ? [4,4] : []);
         gridLine(ctx, x(dates[j-1]), y(history[j-1].points[team]), x(dates[j]), y(history[j].points[team]), color);
+      }
+      if (seasonEnd > publishedThrough) {
+        const estimate = y(history.at(-1).points[team]);
+        ctx.setLineDash([1,5]);
+        gridLine(ctx, x(publishedThrough), estimate, x(seasonEnd), estimate, color);
       }
       ctx.setLineDash([]);
       for (let j = 0; j < dates.length; j++) {
@@ -226,7 +245,7 @@ function standingsTrend(snapshot) {
 
   function render() {
     const row = history[Number(scrub.value)];
-    const label = eastern(row.date + "T12:00:00Z", {month:"short", day:"numeric"}) +
+    const label = shortDate(row.date + "T12:00:00Z") +
       (row.source === "replay" ? " · Replay" : " · Published");
     byId("trend-date").textContent = label;
     scrub.setAttribute("aria-valuetext", label);
@@ -432,24 +451,23 @@ function matchups(games, context, goalies, cutoff) {
     (rotations[goalie.team] ??= []).push(goalie);
   }
   const picker = byId("game-day"), box = byId("matchups");
-  const future = games.filter(g => Date.parse(g.start_utc) > Date.now())
-    .sort((a,b) => Date.parse(a.start_utc) - Date.parse(b.start_utc));
-  const dates = [...new Set(future.map(g => g.date))].slice(0,7);
+  const slate = [...games].sort((a,b) => Date.parse(a.start_utc) - Date.parse(b.start_utc));
+  const dates = [...new Set(slate.map(g => g.date))].slice(0,7);
   if (!dates.length) {
     byId("day-label").hidden = true;
-    box.append(el("p","No upcoming regular-season games in this forecast.","empty"));
+    box.append(el("p","No regular-season games in this forecast.","empty"));
     return;
   }
   for (const d of dates) picker.add(new Option(day(d), d));
   function render() {
     box.replaceChildren();
-    for (const g of future.filter(g => g.date === picker.value)) {
+    for (const g of slate.filter(g => g.date === picker.value)) {
       const time = eastern(g.start_utc,{hour:"numeric",minute:"2-digit"});
       const {card, heading} = gameCard(g.away, g.home, time + " ET");
       const away = Math.round(100 * (g.away_ot + g.away_reg));
       for (const [team,prob,venue] of [[g.away,away,"Away"],[g.home,100-away,"Home"]]) {
-        const row = el("div",undefined,"side" + (prob > 50 ? " fav" : ""));
-        row.append(gameSide(team, context[team], venue), el("span",prob + "%","prob"));
+        const row = el("div",undefined,"side");
+        row.append(gameSide(team, context[team], venue), el("span",prob + "%", prob > 50 ? "prob favored-odds" : "prob"));
         heading.append(row);
       }
       const bar = el("div",undefined,"bar"), part = el("i");
@@ -582,7 +600,11 @@ async function pastGames(context) {
           const row = el("div", undefined, "side");
           const values = el("div", undefined, "game-values");
           values.append(el("strong", score));
-          if (odds != null) values.append(el("span", odds + "% pregame", "venue"));
+          if (odds != null) {
+            const pregame = el("span", undefined, "venue");
+            pregame.append(el("span", odds + "%", odds > 50 ? "favored-odds" : undefined), " pregame");
+            values.append(pregame);
+          }
           row.append(gameSide(game[side], gameContext[side]), values);
           heading.append(row);
         }

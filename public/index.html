@@ -6,9 +6,9 @@
   <meta name="description" content="Daily NHL game forecasts, projected standings, team strength and goalie ratings.">
   <title>2-1-2 · NHL forecasts</title>
   <link rel="icon" type="image/png" href="./assets/skater.png">
-  <link rel="stylesheet" href="./style.css?v=points-trend">
+  <link rel="stylesheet" href="./style.css?v=season-end">
   <link rel="stylesheet" href="./arcade.css?v=skater">
-  <script type="module" src="./app.js?v=lineup-check"></script>
+  <script type="module" src="./app.js?v=season-end"></script>
 </head>
 <body class="forecast-page">
 <a class="skip" href="#main">Skip to forecasts</a>
@@ -31,12 +31,12 @@
           <div id="trend-values" aria-live="polite" aria-atomic="true"></div>
         </div>
         <input id="trend-scrub" type="range" min="0" step="1" aria-label="Forecast date">
-        <div class="trend-footer"><div class="trend-key"><span class="trend-replay">Historical replay</span><span>Published</span></div>
+        <div class="trend-footer"><div class="trend-key"><span class="trend-replay">Historical replay</span><span>Published</span><span id="trend-future" hidden></span></div>
           <a href="#standings">Full standings</a>
         </div>
       </figure>
     </section>
-    <section class="block" id="games"><div class="section-head"><div><h2>Upcoming games</h2><p>Win probabilities include overtime and shootouts. All times Eastern.</p></div><label id="day-label">Game date <select id="game-day"></select></label></div>
+    <section class="block" id="games"><div class="section-head"><div><h2>Game forecasts</h2><p>Pregame win probabilities include overtime and shootouts. All times Eastern.</p></div><label id="day-label">Game date <select id="game-day"></select></label></div>
       <div id="matchups" class="matchups"></div>
     </section>
     <section class="block" id="results"><div class="section-head"><div><h2>Past games</h2>
