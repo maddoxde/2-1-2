@@ -739,7 +739,7 @@ async function start() {
   standingsPicker();
   const team = ["team","Team",teamName,true];
   const standingsColumns = [team,["games_played","Played"]];
-  if (s.schema_version === 2) standingsColumns.push(["elo","Elo",fixed(1)]);
+  if (s.schema_version === 2) standingsColumns.push(["elo","Elo",fixed(0)]);
   standingsColumns.push(["points","Points"],["projected_points","Projected",fixed(1)],
     ["p10","10th pct.",fixed(0)],["p90","90th pct.",fixed(0)]);
   table("standings",s.standings,standingsColumns,"projected_points");
