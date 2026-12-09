@@ -119,8 +119,7 @@ th:hover .column-help, th:focus-within .column-help { opacity: 1; }
 .trend-key span { display: inline-flex; gap: 4px; align-items: center; }
 .trend-key span[hidden] { display: none; }
 .trend-key span::before { content: ""; border-top: 2px solid currentColor; width: 12px; }
-.trend-key .trend-replay::before { border-top-style: dashed; }
-#trend-future::before { border-top-style: dotted; }
+#trend-future::before { border-top-style: dashed; }
 
 .strength-figure {
   margin: 0; padding: 15px 16px 13px; background: var(--arcade-paper);

@@ -6,9 +6,9 @@
   <meta name="description" content="Daily NHL game forecasts, projected standings, team strength and goalie ratings.">
   <title>2-1-2 · NHL forecasts</title>
   <link rel="icon" type="image/png" href="./assets/skater.png">
-  <link rel="stylesheet" href="./style.css?v=season-end">
+  <link rel="stylesheet" href="./style.css?v=season-points">
   <link rel="stylesheet" href="./arcade.css?v=skater">
-  <script type="module" src="./app.js?v=season-end"></script>
+  <script type="module" src="./app.js?v=season-points"></script>
 </head>
 <body class="forecast-page">
 <a class="skip" href="#main">Skip to forecasts</a>
@@ -20,7 +20,7 @@
     <section class="lead" aria-labelledby="headline">
       <div class="intro"><p class="kicker" id="season"></p><h1 id="headline">NHL forecast</h1>
       <p class="dek" id="lead-summary"></p><div class="dateline"><strong>Last model update</strong> <time id="updated"></time></div></div>
-      <figure class="feature points-feature"><figcaption><h2>Projected points over time</h2></figcaption>
+      <figure class="feature points-feature" id="season-points-chart"><figcaption><h2>Points through the season</h2></figcaption>
         <div class="trend-controls">
           <label>Team<select id="trend-team"></select></label>
           <label>Compare<select id="trend-compare"></select></label>
@@ -30,8 +30,8 @@
           <p id="trend-date"></p>
           <div id="trend-values" aria-live="polite" aria-atomic="true"></div>
         </div>
-        <input id="trend-scrub" type="range" min="0" step="1" aria-label="Forecast date">
-        <div class="trend-footer"><div class="trend-key"><span class="trend-replay">Historical replay</span><span>Published</span><span id="trend-future" hidden></span></div>
+        <input id="trend-scrub" type="range" min="0" step="1" aria-label="Season date">
+        <div class="trend-footer"><div class="trend-key"><span>Earned</span><span id="trend-future">Projected</span></div>
           <a href="#standings">Full standings</a>
         </div>
       </figure>
@@ -61,7 +61,10 @@
         </optgroup>
       </select></label></div><div class="table-box" id="standings-table"></div></section>
     <section class="block" id="strength"><div class="section-head"><div><h2>Team strength</h2>
-      <p>Farther right means more expected goals created. Higher means fewer expected goals allowed.</p></div></div>
+      <p>Farther right means more expected goals created. Higher means fewer expected goals allowed.</p></div>
+      <label id="strength-view-label" hidden>Situation
+        <select id="strength-view"><option value="regulation">All regulation</option><option value="five_on_five">Five-on-five</option></select>
+      </label></div>
       <figure class="strength-figure" aria-label="NHL team offense and defense">
         <div class="strength-axis strength-y">xG against per game</div>
         <div class="strength-plot">
@@ -70,7 +73,7 @@
           <div id="strength-tooltip" role="tooltip" hidden></div>
         </div>
         <div class="strength-axis strength-x">xG for per game</div>
-        <figcaption>Five-on-five ratings from recent games. Hover over or tap a logo for its values. Short lines connect offset logos to their exact positions.</figcaption>
+        <figcaption id="strength-caption">Hover over or tap a logo for its values.</figcaption>
       </figure>
     </section>
     <section class="block" id="goalies"><div class="section-head"><div><h2>Goalie ratings</h2><p>Goals saved above expected per 100 unblocked attempts. Estimated start share reflects the team’s recent rotation.</p></div></div><div class="table-box" id="goalies-table"></div></section>
