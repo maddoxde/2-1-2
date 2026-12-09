@@ -101,7 +101,7 @@ function gameDetails(sides, recordDate, projected, lineups) {
     const report = lineups?.teams[team];
     if (projected) {
       if (report) {
-        section.append(el("p", "NHL projected starter", "starter-label"),
+        section.append(el("p", "Projected starting in goal", "starter-label"),
                        el("p", report.projected_goalie, "starter-name"));
         for (const [label, names] of [["Injured", report.injured], ["Scratched", report.scratched]]) {
           if (names.length) section.append(el("p", label + " · " + names.join(", "), "game-context-date"));
@@ -110,7 +110,7 @@ function gameDetails(sides, recordDate, projected, lineups) {
         source.href = report.source;
         section.append(source);
       } else if (chances?.length) {
-        section.append(el("p", "Starter estimate from recent rotation", "starter-label"));
+        section.append(el("p", "Goalie start estimate from recent rotation", "starter-label"));
         const list = el("ul", undefined, "starter-options");
         for (const goalie of chances) {
           const item = el("li");
@@ -132,19 +132,7 @@ function gameDetails(sides, recordDate, projected, lineups) {
   }
   if (lineups) {
     const checked = eastern(lineups.checked_at, {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
-    const details = ["Lineups checked " + checked + " ET"];
-    const reports = Object.values(lineups.teams);
-    if (reports.some(r => r.skaters_used || r.goalie_used)) {
-      const swing = (lineups.change_home * 100).toFixed(1);
-      details.push("Home win chance " + (swing > 0 ? "+" : "") + swing + " percentage points from lineup updates");
-      if (lineups.special_teams_change_home != null) {
-        const special = (lineups.special_teams_change_home * 100).toFixed(1);
-        details.push("Special teams " + (special > 0 ? "+" : "") + special + " pp");
-      }
-    } else {
-      details.push("Forecast uses recent team and goalie ratings");
-    }
-    box.append(el("p", details.join(" · "), "game-context-date"));
+    box.append(el("p", "Lineups checked " + checked + " ET", "game-context-date"));
   }
   return box;
 }
