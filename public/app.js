@@ -200,7 +200,7 @@ function standingsTrend(snapshot) {
     const y = points => plotBottom - points / high * (plotBottom - margin.top);
     if (end > through) {
       ctx.save();
-      ctx.fillStyle = "#eaf1fa";
+      ctx.fillStyle = "#f0f0f0";
       ctx.fillRect(x(through), margin.top, x(end) - x(through), plotBottom - margin.top);
       ctx.restore();
     }
@@ -221,7 +221,7 @@ function standingsTrend(snapshot) {
     }
 
     const active = timeline[Number(scrub.value)];
-    gridLine(ctx, x(active), margin.top, x(active), plotBottom, "#92a8c0");
+    gridLine(ctx, x(active), margin.top, x(active), plotBottom, "#888");
     function strokePath(values, color, dash) {
       const [[first, initial], ...rest] = values;
       ctx.setLineDash(dash);
@@ -301,12 +301,13 @@ function preparePlot(canvas) {
   canvas.width = Math.round(width * ratio);
   canvas.height = Math.round(height * ratio);
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-  ctx.font = '11px Inter, Arial, sans-serif';
-  ctx.fillStyle = "#4c607a";
+  const style = getComputedStyle(canvas);
+  ctx.font = `12px ${style.fontFamily}`;
+  ctx.fillStyle = style.getPropertyValue("--muted").trim();
   return {ctx, width, height};
 }
 
-function gridLine(ctx, x1, y1, x2, y2, color = "#dce6f1") {
+function gridLine(ctx, x1, y1, x2, y2, color = "#ddd") {
   ctx.strokeStyle = color;
   ctx.beginPath();
   ctx.moveTo(x1, y1);
@@ -380,9 +381,10 @@ function teamStrength(ratings) {
     const y = value => box.top + (value - minAgainst) / (maxAgainst - minAgainst) * (box.bottom - box.top);
     const mean = key => markers.reduce((sum, team) => sum + team[key], 0) / markers.length;
     const meanX = x(mean("xgf")), meanY = y(mean("xga"));
-    ctx.fillStyle = "#f0f7fa";
+    ctx.save();
+    ctx.fillStyle = "#f0f0f0";
     ctx.fillRect(meanX, box.top, box.right - meanX, meanY - box.top);
-    ctx.fillStyle = "#4c607a";
+    ctx.restore();
     ctx.textAlign = "center";
     ctx.textBaseline = "top";
     for (let tick = minFor; tick <= maxFor + 0.0001; tick += step) {
@@ -396,8 +398,8 @@ function teamStrength(ratings) {
       ctx.fillText(tick.toFixed(1), box.left - 7, y(tick));
     }
     ctx.setLineDash([3, 4]);
-    gridLine(ctx, meanX, box.top, meanX, box.bottom, "#a4b9cd");
-    gridLine(ctx, box.left, meanY, box.right, meanY, "#a4b9cd");
+    gridLine(ctx, meanX, box.top, meanX, box.bottom, "#999");
+    gridLine(ctx, box.left, meanY, box.right, meanY, "#999");
     ctx.setLineDash([]);
 
     const anchors = markers.map(marker => ({x:x(marker.xgf), y:y(marker.xga)}));
@@ -406,7 +408,7 @@ function teamStrength(ratings) {
     markers.forEach(({button, team}, i) => {
       const p = positions[i], origin = anchors[i];
       if (Math.hypot(p.x - origin.x, p.y - origin.y) > 4) {
-        gridLine(ctx, origin.x, origin.y, p.x, p.y, "#a4b9cd");
+        gridLine(ctx, origin.x, origin.y, p.x, p.y, "#999");
         ctx.fillStyle = teamColor(team);
         ctx.fillRect(origin.x-1, origin.y-1, 2, 2);
       }
