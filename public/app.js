@@ -733,6 +733,15 @@ async function start() {
   stamp.textContent = eastern(s.updated_at,{month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"});
   byId("method").textContent = "We look at how teams and goalies have played recently, then play out the rest of the season thousands of times. Each run starts with the points teams have already earned and allows for hot and cold stretches." +
     (s.latest_result ? " This run includes results through " + day(s.latest_result) + "." : "");
+  if (s.model) {
+    byId("method").textContent = "Independent model V2 combines opponent-adjusted team strength, individual goalie ratings and projected skater ability. " +
+      s.recovery_scenarios.primary + ". " + s.recovery_scenarios.uncertainty +
+      (s.model.pending_game_ids.length ? " Shot data are pending for " + s.model.pending_game_ids.length + " completed games; their points are banked." : "") +
+      " Ratings use eligible observations through " + day(s.model.last_team_goalie_observation) + ".";
+    const note = document.createElement("p");
+    note.textContent = s.recovery_scenarios.primary + ". Alternative: " + s.recovery_scenarios.alternative + ".";
+    byId("standings-table").before(note);
+  }
   standingsTrend(s);
   teamStrength(s.teams);
   const current = gameContext.as_of === s.as_of ? gameContext.current : {};
@@ -744,6 +753,7 @@ async function start() {
   if (s.schema_version === 2) standingsColumns.push(["elo","Elo",fixed(0)]);
   standingsColumns.push(["points","Points"],["projected_points","Projected",fixed(1)],
     ["p10","10th pct.",fixed(0)],["p90","90th pct.",fixed(0)]);
+  if (s.model) standingsColumns.push(["playoff","Playoffs",percent]);
   table("standings",s.standings,standingsColumns,"projected_points");
   table("goalies",s.goalies,[["name","Goalie",null,true],["team","Club",null,true],["start_share","Start share",percent],["gsax_per_100","GSAx / 100",signed]],"gsax_per_100");
   byId("report").hidden = false;
