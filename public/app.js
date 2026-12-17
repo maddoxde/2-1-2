@@ -29,6 +29,7 @@ const teamColors = {
 const teamColor = code => teamColors[code] || "#324b62";
 const fixed = digits => number => number.toFixed(digits);
 const percent = number => Math.round(number * 100) + "%";
+const playoffPercent = number => number > .999 ? ">99.9%" : number < .001 ? "<0.1%" : (number * 100).toFixed(1) + "%";
 const starterPercent = new Intl.NumberFormat("en", {style:"percent", maximumFractionDigits:1});
 const signed = n => (n > 0 ? "+" : "") + n.toFixed(2);
 const eastern = (value, options) => new Intl.DateTimeFormat("en-US", {timeZone:"America/New_York", ...options}).format(new Date(value));
@@ -539,7 +540,7 @@ const columnHelp = {
   points: "Standings points earned so far. A win earns two points and an overtime or shootout loss earns one.",
   projected_points: "Average final points across all our season simulations.",
   mean_points: "Average final points under the alternative conditional recovery scenario.",
-  playoff: "Fraction of simulated seasons in which the club qualifies for the playoffs.",
+  playoff: "Share of simulated seasons in which the club reaches the playoffs, using current ratings and known player availability.",
   elo: "Team strength rating updated after each game using results and five-on-five chances. Higher is stronger.",
   p10: "About one in ten simulations finish at or below this number.",
   p90: "About one in ten simulations finish at or above this number.",
@@ -752,7 +753,7 @@ async function start() {
   if (s.schema_version === 2) standingsColumns.push(["elo","Elo",fixed(0)]);
   standingsColumns.push(["points","Points"],["projected_points","Projected",fixed(1)],
     ["p10","10th pct.",fixed(0)],["p90","90th pct.",fixed(0)]);
-  if (s.model) standingsColumns.push(["playoff","Playoffs",percent]);
+  if (s.model) standingsColumns.push(["playoff","Playoffs",playoffPercent]);
   table("standings",s.standings,standingsColumns,"projected_points");
 
   table("goalies",s.goalies,[["name","Goalie",null,true],["team","Club",null,true],["start_share","Start share",percent],["gsax_per_100","GSAx / 100",signed]],"gsax_per_100");
