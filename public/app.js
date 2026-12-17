@@ -315,10 +315,11 @@ function gridLine(ctx, x1, y1, x2, y2, color = "#ddd") {
   ctx.stroke();
 }
 
-function teamStrength(ratings) {
+function teamStrength(ratings, v2 = false) {
   const canvas = byId("strength-grid"), layer = byId("strength-teams"), tip = byId("strength-tooltip");
   const view = byId("strength-view"), hasRecent = ratings.every(row => row.recent_xg);
-  view.value = hasRecent ? "regulation" : "five_on_five";
+  if (v2) view.prepend(new Option("Opponent-adjusted five-on-five", "model"));
+  view.value = v2 ? "model" : hasRecent ? "regulation" : "five_on_five";
   byId("strength-view-label").hidden = !hasRecent;
   const markers = [...ratings].sort((a, b) => teamName(a.team).localeCompare(teamName(b.team))).map(row => {
     const {team} = row;
@@ -335,7 +336,7 @@ function teamStrength(ratings) {
       button.append(team);
     }
     layer.append(button);
-    return {...row, button};
+    return {...row, button, model_xg:{xgf:row.xgf,xga:row.xga}};
   });
   let active = null;
   let hovered = null;
@@ -420,13 +421,13 @@ function teamStrength(ratings) {
 
   function updateView() {
     for (const marker of markers) {
-      const {xgf, xga} = marker.recent_xg?.[view.value] ?? marker;
+      const {xgf, xga} = marker.recent_xg?.[view.value] ?? marker.model_xg;
       marker.xgf = xgf;
       marker.xga = xga;
       marker.button.setAttribute("aria-label", teamName(marker.team) + ", xG for " + xgf.toFixed(2) +
         ", xG against " + xga.toFixed(2));
     }
-    const description = view.value === "regulation"
+    const description = view.value === "model" ? "Opponent-adjusted five-on-five xG for and against a league-average opponent." : view.value === "regulation"
       ? "Recent regulation play with both goalies on the ice, including power plays and shorthanded chances."
       : "Five-on-five play from recent games.";
     byId("strength-caption").textContent = description +
@@ -537,6 +538,8 @@ const columnHelp = {
   games_played: "Regular-season games completed.",
   points: "Standings points earned so far. A win earns two points and an overtime or shootout loss earns one.",
   projected_points: "Average final points across all our season simulations.",
+  mean_points: "Average final points under the alternative conditional recovery scenario.",
+  playoff: "Fraction of simulated seasons in which the club qualifies for the playoffs.",
   elo: "Team strength rating updated after each game using results and five-on-five chances. Higher is stronger.",
   p10: "About one in ten simulations finish at or below this number.",
   p90: "About one in ten simulations finish at or above this number.",
@@ -547,7 +550,7 @@ const columnHelp = {
 function table(id, rows, columns, initial) {
   const container = byId(id+"-table");
   const grid = el("table"), head = grid.createTHead().insertRow(), body = grid.createTBody();
-  grid.setAttribute("aria-label",byId(id).querySelector("h2").textContent);
+  grid.setAttribute("aria-label",byId(id).querySelector("h2,summary").textContent);
   grid.id = id+"-rows";
   const scope = id === "standings" ? byId("standings-scope") : null;
   const more = el("button",undefined,"more");
@@ -743,7 +746,7 @@ async function start() {
     byId("standings-table").before(note);
   }
   standingsTrend(s);
-  teamStrength(s.teams);
+  teamStrength(s.teams, Boolean(s.model));
   const current = gameContext.as_of === s.as_of ? gameContext.current : {};
   matchups(s.games, current, s.goalies, s.as_of);
   pastGames(gameContext.historical ?? {});
@@ -755,6 +758,17 @@ async function start() {
     ["p10","10th pct.",fixed(0)],["p90","90th pct.",fixed(0)]);
   if (s.model) standingsColumns.push(["playoff","Playoffs",percent]);
   table("standings",s.standings,standingsColumns,"projected_points");
+  if (s.model) {
+    const details = el("details");
+    details.id = "alternative-standings";
+    details.append(el("summary", "Alternative conditional recovery scenario"));
+    const box = el("div", undefined, "table-box");
+    box.id = "alternative-standings-table";
+    details.append(el("p", s.recovery_scenarios.alternative), box);
+    byId("standings-table").after(details);
+    table("alternative-standings",s.recovery_scenarios.alternative_standings,
+      [team,["mean_points","Projected",fixed(1)],["p10","10th pct.",fixed(0)],["p90","90th pct.",fixed(0)],["playoff","Playoffs",percent]],"mean_points");
+  }
   table("goalies",s.goalies,[["name","Goalie",null,true],["team","Club",null,true],["start_share","Start share",percent],["gsax_per_100","GSAx / 100",signed]],"gsax_per_100");
   byId("report").hidden = false;
   byId("status").hidden = true;
