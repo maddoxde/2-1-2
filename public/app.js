@@ -737,13 +737,9 @@ async function start() {
   byId("method").textContent = "We look at how teams and goalies have played recently, then play out the rest of the season thousands of times. Each run starts with the points teams have already earned and allows for hot and cold stretches." +
     (s.latest_result ? " This run includes results through " + day(s.latest_result) + "." : "");
   if (s.model) {
-    byId("method").textContent = "Independent model V2 combines opponent-adjusted team strength, individual goalie ratings and projected skater ability. " +
-      s.recovery_scenarios.primary + ". " + s.recovery_scenarios.uncertainty +
-      (s.model.pending_game_ids.length ? " Shot data are pending for " + s.model.pending_game_ids.length + " completed games; their points are banked." : "") +
-      " Ratings use eligible observations through " + day(s.model.last_team_goalie_observation) + ".";
-    const note = document.createElement("p");
-    note.textContent = s.recovery_scenarios.primary + ". Alternative: " + s.recovery_scenarios.alternative + ".";
-    byId("standings-table").before(note);
+    byId("method").textContent = "We estimate team strength from recent games and account for the goalies and skaters expected to play. " +
+      "Then we simulate the rest of the season, starting with the points teams have already earned." +
+      (s.latest_result ? " This run includes results through " + day(s.latest_result) + "." : "");
   }
   standingsTrend(s);
   teamStrength(s.teams, Boolean(s.model));
@@ -758,17 +754,7 @@ async function start() {
     ["p10","10th pct.",fixed(0)],["p90","90th pct.",fixed(0)]);
   if (s.model) standingsColumns.push(["playoff","Playoffs",percent]);
   table("standings",s.standings,standingsColumns,"projected_points");
-  if (s.model) {
-    const details = el("details");
-    details.id = "alternative-standings";
-    details.append(el("summary", "Alternative conditional recovery scenario"));
-    const box = el("div", undefined, "table-box");
-    box.id = "alternative-standings-table";
-    details.append(el("p", s.recovery_scenarios.alternative), box);
-    byId("standings-table").after(details);
-    table("alternative-standings",s.recovery_scenarios.alternative_standings,
-      [team,["mean_points","Projected",fixed(1)],["p10","10th pct.",fixed(0)],["p90","90th pct.",fixed(0)],["playoff","Playoffs",percent]],"mean_points");
-  }
+
   table("goalies",s.goalies,[["name","Goalie",null,true],["team","Club",null,true],["start_share","Start share",percent],["gsax_per_100","GSAx / 100",signed]],"gsax_per_100");
   byId("report").hidden = false;
   byId("status").hidden = true;
